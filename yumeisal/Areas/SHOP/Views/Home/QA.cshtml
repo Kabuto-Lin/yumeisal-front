@@ -1,0 +1,183 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/qa.css" rel="stylesheet">
+}
+
+<div>
+    <!-- banner  -->
+    <div class="text-white px-2 bgc_green pbanner">
+        <span>Q&A</span>
+    </div>
+    <div class="container">
+        <!-- select -->
+        <div class="row d-flex align-items-center py-3 border-bottom">
+            <div class="col-3 fw-bold text-secondary">選擇分類</div>
+            <div class="col-9 ">
+                <select class="form-select py-2 ng-pristine ng-valid ng-not-empty ng-touched">
+                    <option label="購買須知" value="" selected="selected">購買須知</option>
+                </select>
+            </div>
+        </div>
+        <!-- collapse -->
+        <div>
+            <ul class="py-2 mb-0">
+                <li class="fw-bold fd" data-bs-toggle="collapse" data-bs-target="#collapse1" aria-expanded="false" aria-controls="collapse1" onclick="CheckCollapse(this)">
+                    商品交易說明
+                </li>
+            </ul>
+            <div class="collapse" id="collapse1">
+                <div class="card card-body border border-start-0 border-end-0 bgc_lightgray">
+                    <ol>
+                        <li>售賣之產品由於拍攝時受環境、光線、印刷及圖片組合的影響，商品實際可能會與實物有些微誤差，敬請消費者見諒。</li>
+                        <li>販售商品為蔬果，玉美當盡最大努力確保商品供應充足，偶有部份商品因氣候、病害…等因素導致採收缺貨，尚祈見諒，若有下單確認後造成缺貨，玉美將另行通知客戶，因缺貨而導致無法出貨，費用部分將作折抵下次訂購費用，不便之處敬請見諒。</li>
+                        <li>於訂貨後，即使於同一天出貨追加購買同類或其他商品，玉美將視為另一筆訂購，及收取相關費用無法與前訂單合併，出貨時將會一同出貨。</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <!-- collapse -->
+        <div>
+            <ul class="py-2 mb-0">
+                <li class="fw-bold fd" data-bs-toggle="collapse" data-bs-target="#collapse2" aria-expanded="false" aria-controls="collapse2" onclick="CheckCollapse(this)">
+                    價格、運費說明
+                </li>
+            </ul>
+            <div class="collapse" id="collapse2">
+                <div class="card card-body border border-start-0 border-end-0 bgc_lightgray">
+                    <ol>
+                        <li>網站上銷售的商品及運費</li>
+                        <ol>
+                            <li>宅配配送訂單滿1500元(含)免運，未滿1500元加收270元運費。</li>
+                            <li>特殊親送訂單滿1500元(含)免運，未滿1500元加收100元運費。</li>
+                            <li>本公司保留更改商品價格(依時價做修正)與配送費用之權利，修改後無須個別通知。</li>
+                        </ol>
+                        <li>如人員作業疏失導致銷售金額錯誤，訂單未確認前本公司仍保有不接受訂單或取消出貨之權利，如訂單確認後本公司應當履約義務進行出貨(除惡意大量下單外)。</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <!-- collapse -->
+        <div>
+            <ul class="py-2 mb-0">
+                <li class="fw-bold fd" data-bs-toggle="collapse" data-bs-target="#collapse3" aria-expanded="false" aria-controls="collapse3" onclick="CheckCollapse(this)">
+                    出貨說明
+                </li>
+            </ul>
+            <div class="collapse" id="collapse3">
+                <div class="card card-body border border-start-0 border-end-0 bgc_lightgray">
+                    <ol>
+                        <li>宅配週一至週五當日早上7點前完成下單，ˋ即當日安排出貨，除商品採收、天氣……等特殊情況玉美將另行通知客戶出貨時間。</li>
+                        <li>親送出貨時間週一、三、五，請於到貨前兩天前提早下單(例如:周一到貨，最晚下單時間周日早上7點、周三到貨；最晚下單時間周二早上7點；周五到貨，最晚下單時間周四早上7點) 。</li>
+                        <li>出貨後實際運送時間依物流業者為準，預計約1-3個工作天，請留意收貨訊息。</li>
+                        <li>出貨服務不包括急件(忘記下單、當天出貨超過時間下單…等狀況)，若有需求將根據買方需求酌收100元不等處理費用。</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <!-- collapse -->
+        <div>
+            <ul class="py-2 mb-0">
+                <li class="fw-bold fd" data-bs-toggle="collapse" data-bs-target="#collapse4" aria-expanded="false" aria-controls="collapse4" onclick="CheckCollapse(this)">
+                    配送說明
+                </li>
+            </ul>
+            <div class="collapse" id="collapse4">
+                <div class="card card-body border border-start-0 border-end-0 bgc_lightgray">
+                    <ol>
+                        <li>當註冊成為本站客戶時，本公司會請客戶提供其聯絡地址以及聯絡電話。在客戶於本站訂購商品時，商品寄送地址將預設為客戶於註冊時所填寫之台灣地址。但客戶也可以於付款選單上，透過編輯資料更改寄送地址。客戶有責任確認其所填寫之地址為其可簽收商品之地址。</li>
+                        <li>訂單在配送中需更改地址將收取相關修改費用。 如有因客戶提供錯誤資料而引至任何損失，玉美將不負責或賠償。</li>
+                        <li>客戶在貨品運送方面的權利受相關宅配公司的條款及細則所約束，客戶可要求參閱該等條款及細則。如客戶選用本公司之服務，代表客戶同意本公司委託相關宅配公司為客戶處理一切有關貨運事宜。</li>
+                        <li>若商品送達時，客戶不在該地址，本公司合作之宅配人員將透過電話與客戶確認可簽收商品之地址，並依更改地址的遠近另外安排時間送貨。若因此而產生額外的寄送費用，客戶必須負擔此額外的寄送費用(將以箱數計算費用)。當貨物運送3次未達時，商品將被退回。若客戶仍欲購買該商品，請至網站重新下單。</li>
+                        <li>訂單確認同意後，本公司將視庫存、蔬果採收以及付款狀態安排出貨，如客戶有指定時間，如無法出貨將另行通知，一切看商品採收狀決定出貨時日，最晚7天內出貨。</li>
+                        <li>原則上本島地區商品會於商品寄出後1~3個工作天內送達，目前無離島地區配送：台東縣綠島鄉、蘭嶼鄉、澎湖縣、金門縣、連江縣、屏東縣琉球鄉。</li>
+                        <li>若收貨人資訊不完整、收貨人無法收貨、遇颱風地震等天災、公共工程、或系統設備維護等情況，出貨時間將視實際狀況順延。</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <!-- collapse -->
+        <div>
+            <ul class="py-2 mb-0">
+                <li class="fw-bold fd" data-bs-toggle="collapse" data-bs-target="#collapse5" aria-expanded="false" aria-controls="collapse5" onclick="CheckCollapse(this)">
+                    商品退、換貨說明
+                </li>
+            </ul>
+            <div class="collapse" id="collapse5">
+                <div class="card card-body border border-start-0 border-end-0 bgc_lightgray">
+                    <ol>
+                        <li>售賣之產品如有瑕疵，請於貨到(含到貨)2個工作天內(含例假日)將瑕疵拍照回傳LINE或驗收作業內，查詢辦理折讓，如逾期未反應，即視為交貨完成。</li>
+                        <li>本公司產品皆為蔬果並不提供商品７天鑑賞期，自商品送達時當日確認好商品完整性，最晚到貨隔天回報有問題之商品。</li>
+                        <li>收到商品後如發現所訂購的商品未全數送達或送錯商品等情形時，請於當日內通知本公司服務專線04-2693-7388或LINE傳訊息，告知本公司將幫客戶辦理換補商品或是折讓相關事宜。</li>
+                        <li>若客戶有重複大量訂購後大量退換貨等惡意行為，本公司有權拒絕退貨，並有權註銷其客戶資格。</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <!-- collapse -->
+        <div>
+            <ul class="py-2 mb-0">
+                <li class="fw-bold fd" data-bs-toggle="collapse" data-bs-target="#collapse6" aria-expanded="false" aria-controls="collapse6" onclick="CheckCollapse(this)">
+                    付款方式
+                </li>
+            </ul>
+            <div class="collapse" id="collapse6">
+                <div class="card card-body border border-start-0 border-end-0 bgc_lightgray">
+                    <ol>
+                        <li>銀行轉帳、信用卡付款。本公司唯有在客戶付清款項後方會寄送出客戶所訂購之商品。當款項無法從客戶指定的付款信用卡扣款時，或有合理理由相信該狀況發生時，本公司有權終止訂購合約關係，此時訂單便無法成立，本公司將寄送電子郵件或以電話方式通知客戶。</li>
+                        <li>貨到付款，在貨物送達同時由本公司合作之物流或宅配人員立即向客戶收取現金付款。</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        CheckCollapse = (e) => {
+            e.classList.toggle("open");
+        }
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+
+                $scope.progNo = 'Member';
+                //程式代碼
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.loading = false;
+                $scope.SHOP_ID = "@ViewBag.SHOP_ID";
+                $scope.shopType;
+                $(function() {
+                    $scope.GetUserShop();
+                });
+                $scope.GetUserShop = () => {
+                    var l_delta1 = newDeltaQuOther();
+                    l_delta1.name = "GetUserShop";
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta1,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.shopType = a_data.dt1[0];
+                                    console.log('data', $scope.shopType);
+                                }
+                            }
+                        }
+                    );
+                }
+            }]);
+    </script>
+}

@@ -1,0 +1,71 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/member.css" rel="stylesheet">
+}
+
+<div>
+    <!-- banner  -->
+    <div class="text-white px-2 bgc_green pbanner">
+        <span>操作流程</span>
+    </div>
+    <div class="container">
+        <!-- select -->
+        <div class="row d-flex align-items-center py-3 border-bottom">
+            <div class="col-3 fw-bold text-secondary">選擇分類</div>
+            <div class="col-9 ">
+                <select class="form-select py-2 ng-pristine ng-valid ng-not-empty ng-touched">
+                    <option label="營業相關" value="" selected="selected">營業相關</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    @section Scripts {
+        <script type="text/javascript">
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+
+                $scope.progNo = 'Member';
+                //程式代碼
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.loading = false;
+                $scope.SHOP_ID = "@ViewBag.SHOP_ID";
+                $scope.shopType;
+                $(function() {
+                    $scope.GetUserShop();
+                });
+                $scope.GetUserShop = () => {
+                    var l_delta1 = newDeltaQuOther();
+                    l_delta1.name = "GetUserShop";
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta1,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.shopType = a_data.dt1[0];
+                                    console.log('data', $scope.shopType);
+                                }
+                            }
+                        }
+                    );
+                }
+            }]);
+        </script>
+    }

@@ -1,0 +1,256 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/member.css" rel="stylesheet">
+}
+
+    <div class="container">
+        <form method="post" class="{{className}}" novalidate="">
+            <div class="my-3">
+                <label for="userAccount" class="form-label must">帳號</label>
+                <input type="text" class="form-control" id="userAccount" ng-model="editRow.PASS_NO" ng-disabled="true">
+            </div>
+            <div class="mb-3">
+                <label for="userID" class="form-label must">使用者名稱</label>
+                <input type="text" class="form-control" ng-required="true" id="userID" placeholder="abc123" ng-model="editRow.PASS_NA" ng-disabled="true">
+            </div>
+            <div class="mb-3">
+                <label for="userLineToken" class="form-label must">Line推播編號</label>
+                <input id="LineToken" class="form-control" ng-model="editRow.LINE_NOTIFY_TOKEN" ng-disabled="true">
+                <button class="btn btn-main w-10" type="button" ng-click="auth()" ng-if="editRow.LINE_NOTIFY_TOKEN == ''||editRow.LINE_NOTIFY_TOKEN == null">綁定到Line Notify</button>
+                <button class="btn btn-main w-10" type="button" ng-click="revoke()" ng-if="editRow.LINE_NOTIFY_TOKEN != ''&&editRow.LINE_NOTIFY_TOKEN != null">解除連動到Line Notify</button>
+                <button class="btn btn-main w-10" id="exit" type="button" ng-click="exit()" ng-hide="1==1">離開</button>
+
+            </div>
+            <div style="color:red;">＊IPHONE手機需先至設定->Safari->關閉阻擋彈跳視窗</div>
+            @*<button class="btn btn-main w-100" ng-click="updLineNotify()">送出</button>*@
+        </form>
+    </div>
+
+    @section Scripts {
+    <script type="text/javascript">
+
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                $scope.progNo = 'Member';
+                $scope.progApi = 'api' + $scope.progNo;
+
+                //程式代碼
+                $scope.editRow = new Object();
+                $scope.loading = false;
+
+
+
+                $(function() {
+                    $scope.getMember();
+                });
+
+                $scope.exit = function() {
+                    swal({
+                        position: 'top',
+                        type: 'success',
+                        title: 'Line綁定成功！',
+                        showConfirmButton: false,
+                        heightAuto: false,
+                        timer: 3000
+                    });
+                    setTimeout(() => { location.href = '/SHOP/Member/UserLineNotify'; }, 1000);
+                }
+
+                $scope.getMember = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetMember";     //指定那一個查詢
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.editRow = a_data.dt1[0];
+                                } else {
+                                    $scope.editRow = a_data.dt1;
+                                    $scope.detailRow = new Object();
+                                }
+
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+
+                }
+
+                $scope.auth = function() {
+                    if ($scope.editRow.LINE_NOTIFY_TOKEN == null || $scope.editRow.LINE_NOTIFY_TOKEN == '') {
+                        let LineNotifyUrl = "@Url.Action("GetLineNotifyLoginUrl", "Member",new { Area = "SHOP" })";
+                        //$scope.loading = true;
+                        $.ajax({
+                            url: LineNotifyUrl,
+                            method: "get",
+                            success: function(url) {
+                                window.open(url, "_blank", "width=800px,height=600px");
+                            }, error: function(xhr) {
+                                console.log(xhr);
+                            }
+                        });
+                    } else {
+                        swal({
+                            position: 'top',
+                            type: 'error',
+                            title: '已有Line連動資料',
+                            showConfirmButton: false,
+                            timer: 3000
+                        })
+                    }
+                };
+
+                $scope.revoke = function() {
+                    if ($scope.editRow.LINE_NOTIFY_TOKEN != null && $scope.editRow.LINE_NOTIFY_TOKEN != '') {
+                        var obj = new Object;
+
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "lineTokenRevoke";     //指定那一個查詢
+
+                        $scope.loading = true;
+
+                        //開始從Server刷新下拉資料
+                        myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                            //success
+                            function(a_data) {
+
+                                if (a_data.Result == "true") {
+                                    swal({
+                                        position: 'top',
+                                        type: 'success',
+                                        title: 'Line解除綁定成功！',
+                                        showConfirmButton: false,
+                                        heightAuto: false,
+                                        //timer: 3500
+                                    });
+                                    setTimeout(() => { location.href = '/SHOP/Member/UserLineNotify'; }, 1000);
+                                } else {
+                                    $scope.loading = false;
+                                    $scope.error = 'Line解除綁定失敗';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            },
+                            //error
+                            function(a_err) {
+                                if (a_err.data.Message) {
+                                    $scope.error = '驗證錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    if (a_err.status == 404) {
+                                        $scope.error = '無法連線訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    } else {
+                                        $scope.error = '連線錯誤訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    }
+                                }
+
+                                $scope.loading = false;
+                            }
+                        );
+                    } else {
+                        swal({
+                            position: 'top',
+                            type: 'error',
+                            title: '尚無Line連動資料',
+                            showConfirmButton: false,
+                            timer: 3000
+                        })
+                    }
+                };
+
+                $scope.updLineNotify = function() {
+
+                    if (localStorage.getItem('UserObj') != null) {
+                        $scope.editRow.LINE_NOTIFY_TOKEN = localStorage.getItem('UserObj');
+                    }
+
+                    var obj = new Object;
+                    obj.LineToken = $scope.editRow.LINE_NOTIFY_TOKEN;
+
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "updLineNotify";     //指定那一個查詢
+                    l_delta.oldRow = obj; //參數
+
+                    $scope.loading = true;
+
+                    //開始從Server刷新下拉資料
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+
+                            if (a_data.Result == "true") {
+                                swal({
+                                    position: 'top',
+                                    type: 'success',
+                                    title: 'Line綁定成功！',
+                                    showConfirmButton: false,
+                                    heightAuto: false,
+                                    //timer: 3500
+                                });
+                                setTimeout(() => { location.href = '/SHOP/Member/UserLineNotify'; }, 1000);
+                            } else {
+                                $scope.loading = false;
+                                $scope.error = 'Line綁定失敗';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+
+                            $scope.loading = false;
+                        }
+                    );
+                };
+
+            }]);
+    </script>
+}

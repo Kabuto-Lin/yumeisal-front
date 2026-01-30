@@ -1,0 +1,285 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/member.css" rel="stylesheet">
+}
+
+    <div>
+        <div class="container">
+
+            <form method="post">
+                <h1 class="tit">收貨人資料維護</h1>
+                <div class="py-3 border-bottom">
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label must">收貨人</label>
+                            <div>
+                                <input type="text" class="form-control" placeholder="請輸入收貨人名稱" id="CONSIGNEE_NAME" ng-model="CONSIGNEE_NAME" name="CONSIGNEE_NAME" />
+                            </div>
+                        </div>
+                        <div class="col">
+                            <label class="form-label must">電話</label>
+                            <div>
+                                <input type="text" class="form-control" placeholder="請輸入電話" id="SHIP_TEL" ng-model="SHIP_TEL" name="SHIP_TEL" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 負責人 -->
+                <div class="py-3">
+                    <div>
+                        <label class="form-label must">送貨地址</label>
+                        <div class="row row-cols-1 row-cols-md-2">
+                            <div class="col">
+                                <div class="row">
+                                    <div class="col mb-3">
+                                        <select name="SHIP_CITY" id="SHIP_CITY" class="form-select" ng-model="SHIP_CITY" ng-required="true" ng-options="m.DESC as m.DESC for m in CITY">
+                                            <option selected>請選擇縣市</option>
+                                        </select>
+                                    </div>
+                                    <div class="col mb-3">
+                                        <select name="SHIP_COUNTRY" id="SHIP_COUNTRY" class="form-select" ng-model="SHIP_COUNTRY" ng-required="true" ng-options="m.DESC  as m.DESC  for m in COUNTRY  | filter:{CITY_ID:CITY1()}">
+                                            <option selected>請選擇地區</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <input type="text" class="form-control" placeholder="請輸入您的地址" id="SHIP_ADDR" ng-model="SHIP_ADDR" name="SHIP_ADDR" />
+                            </div>
+                        </div>
+                    </div>
+                    <input type="submit" class="btn w-100 fw-bold bgc_yellow " value="新增" ng-click="AddShip()" ng-if="!CONSIGNEE_ID">
+                    <input type="submit" class="btn w-100 fw-bold bgc_yellow " value="修改" ng-click="EditShip()" ng-if="CONSIGNEE_ID">
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    @section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                $scope.progNo = 'Member';
+                //程式代碼
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.loading = false;
+                $scope.editRow = new Object();
+                $scope.CITY = new Object();
+                $scope.COUNTRY = new Object();
+                let url = new URLSearchParams(window.location.search);
+
+                $scope.CONSIGNEE_ID = url.get('CONSIGNEE_ID') != null ? url.get('CONSIGNEE_ID') : "";
+                console.log('CONSIGNEE_ID', $scope.CONSIGNEE_ID);
+                $(function() {
+                    //$scope.getSHOPList();
+                    //$scope.getData();
+                    $scope.getADDRList();
+                    if ($scope.CONSIGNEE_ID != "") {
+                        $scope.GetAssignShip();
+                    }
+                });
+                //縣市下拉找尋
+                $scope.getADDRList = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "getADDR";     //指定那一個查詢
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                $scope.CITY = a_data.dt1;
+                                $scope.COUNTRY = a_data.dt2;
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+                //地區連動找尋
+                $scope.CITY1 = function() {
+
+                    var id = "A";
+                    if ($scope.CITY.length > 0) {
+                        //debugger;
+                        if ($scope.SHIP_CITY != null) {
+                            id = $scope.CITY.filter(word => word.DESC == $scope.SHIP_CITY)[0].KEY;
+                        }
+
+                    }
+                    return id;
+                }
+                $scope.AddShip = () => {
+                    console.log('modal', $scope.editRow);
+                    if (isEmpty($scope.SHIP_CITY)) {
+                        //window.alert("請輸入縣市");
+                        setFocusByName("SHIP_CITY");
+                        return;
+                    }
+                    if (isEmpty($scope.CONSIGNEE_NAME)) {
+                        //window.alert("請輸入地點名稱");
+                        setFocusByName("CONSIGNEE_NAME");
+                        return;
+                    }
+                    if (isEmpty($scope.SHIP_TEL)) {
+                        //window.alert("請輸入電話");
+                        setFocusByName("SHIP_TEL");
+                        return;
+                    }
+                    if (isEmpty($scope.SHIP_COUNTRY)) {
+                        //window.alert("請輸入區域");
+                        setFocusByName("SHIP_COUNTRY");
+                        return;
+                    }
+                    if (isEmpty($scope.SHIP_ADDR)) {
+                        //window.alert("請輸入地址");
+                        setFocusByName("SHIP_ADDR");
+                        return;
+                    }
+                    var delta = newDeltaQuOther();
+                    delta.name = "AddShip";
+                    delta.oldRow.name = $scope.CONSIGNEE_NAME;
+                    delta.oldRow.tel = $scope.SHIP_TEL;
+                    delta.oldRow.city = $scope.SHIP_CITY;
+                    delta.oldRow.country = $scope.SHIP_COUNTRY;
+                    delta.oldRow.addr = $scope.SHIP_ADDR;
+                    myServer.QuOther({ controller: $scope.progApi }, delta,
+                        //success
+                        (res) => {
+                            if (res.Result == "true") {
+                                swal({
+                                    type: 'success',
+                                    title: '地點新增成功！',
+                                    timer: 3000
+                                })
+                                setTimeout(() => { location.href = '/SHOP/Member/userShip'; }, 3000);
+                                $scope.loading = false;
+                            }
+                            else {
+                                swal({
+                                    type: 'error',
+                                    title: '新增失敗！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                $scope.loading = false;
+                            }
+                        }
+                    )
+                }
+
+                $scope.EditShip = () => {
+                    if (isEmpty($scope.SHIP_CITY)) {
+                        //window.alert("請輸入縣市");
+                        setFocusByName("SHIP_CITY");
+                        return;
+                    }
+                    if (isEmpty($scope.CONSIGNEE_NAME)) {
+                        //window.alert("請輸入地點名稱");
+                        setFocusByName("CONSIGNEE_NAME");
+                        return;
+                    }
+                    if (isEmpty($scope.SHIP_TEL)) {
+                        //window.alert("請輸入電話");
+                        setFocusByName("SHIP_TEL");
+                        return;
+                    }
+                    if (isEmpty($scope.SHIP_COUNTRY)) {
+                        //window.alert("請輸入區域");
+                        setFocusByName("SHIP_COUNTRY");
+                        return;
+                    }
+                    if (isEmpty($scope.SHIP_ADDR)) {
+                        //window.alert("請輸入地址");
+                        setFocusByName("SHIP_ADDR");
+                        return;
+                    }
+                    var delta = newDeltaQuOther();
+                    delta.name = "EditShip";
+                    delta.oldRow.name = $scope.CONSIGNEE_NAME;
+                    delta.oldRow.tel = $scope.SHIP_TEL;
+                    delta.oldRow.city = $scope.SHIP_CITY;
+                    delta.oldRow.country = $scope.SHIP_COUNTRY;
+                    delta.oldRow.addr = $scope.SHIP_ADDR;
+                    delta.oldRow.CONSIGNEE_ID = $scope.CONSIGNEE_ID;
+                    myServer.QuOther({ controller: $scope.progApi }, delta,
+                        //success
+                        (res) => {
+                            if (res.Result == "true") {
+                                swal({
+                                    type: 'success',
+                                    title: '地點修改成功！',
+                                    timer: 3000
+                                })
+                                setTimeout(() => { location.href = '/SHOP/Member/userShip'; }, 3000);
+                                $scope.loading = false;
+                            }
+                            else {
+                                swal({
+                                    type: 'error',
+                                    title: '修改失敗！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                $scope.loading = false;
+                            }
+                        }
+                    )
+                }
+
+                $scope.GetAssignShip = () => {
+                    var delta = newDeltaQuOther();
+                    delta.name = "GetAssignShip";
+                    delta.oldRow.CONSIGNEE_ID = $scope.CONSIGNEE_ID;
+                    myServer.QuOther({ controller: $scope.progApi }, delta,
+                        //success
+                        (res) => {
+                            if (res.Result == "true") {
+                                $scope.CONSIGNEE_NAME = res.dt1[0].CONSIGNEE_NAME;
+                                $scope.SHIP_TEL = res.dt1[0].SHIP_TEL;
+                                $scope.SHIP_CITY = res.dt1[0].SHIP_CITY;
+                                $scope.SHIP_COUNTRY = res.dt1[0].SHIP_COUNTRY;
+                                $scope.SHIP_ADDR = res.dt1[0].SHIP_ADDR;
+                                //$scope.editRow = res.dt1[0];
+                                console.log('row', res.dt1[0])
+                            }
+                        }
+                    )
+                }
+
+            }]);
+    </script>
+}

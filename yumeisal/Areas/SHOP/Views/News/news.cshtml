@@ -1,0 +1,101 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+@using X.PagedList.Mvc.Core;
+@using X.PagedList;
+@using X.PagedList.Mvc.Core.Fluent
+@using X.PagedList.Web.Common
+
+@section AddToHead{
+    <link href="~/css/YUMEI/news.css" rel="stylesheet">
+}
+
+    <div class="container">
+        <table class="table mytable">
+            <thead>
+                <tr>
+                    <th scope="col">標題</th>
+                    <th scope="col">發布日期</th>
+                </tr>
+            </thead>
+            <!-- 內容 -->
+            <tbody>
+                <tr ng-repeat="item in editRow">
+                    <th scope="row">
+                        <a href="~/SHOP/News/newsIn?NEWS_ID={{item.NEWS_ID}}">
+                            {{item.NEWS_TITLE}}
+                        </a>
+                    </th>
+                    <td>{{item.NEWS_DATE}}</td>
+                </tr>
+
+            </tbody>
+        </table>
+
+        @*@Html.PagedListPager((IPagedList)Model, page => Url.Action("Index", new { page }))*@
+
+        <div class="row g-1 page_list" ng-if="1!= 1">
+            <button class="btn col-2">
+                <i class="fas fa-arrow-circle-left"></i>
+            </button>
+            <div class="col-5 my-auto">
+                <div class="row justify-content-around">
+                    <div class="col-2 page pageNow">1</div>
+                    <div class="col-2 page">2</div>
+                    <div class="col-2 page">3</div>
+                </div>
+            </div>
+            <button class="btn col-2">
+                <i class="fas fa-arrow-circle-right"></i>
+            </button>
+        </div>
+    </div>
+
+    @section Scripts {
+    <script type="text/javascript">
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                //程式代碼
+                $scope.progNo = 'News';
+                $scope.progApi = 'api' + $scope.progNo;
+
+                $scope.loading = false;
+                $scope.editRow = new Object();
+
+                $(function() {
+                    $scope.GetNews();
+                });
+
+                $scope.GetNews = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetNews";     //指定那一個查詢
+
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.editRow = a_data.dt1;
+                                }
+                            }
+                        }
+                    );
+                };
+
+            }]);
+    </script>
+}

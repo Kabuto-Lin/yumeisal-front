@@ -1,0 +1,783 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/orderList.css" rel="stylesheet">
+}
+
+    <div class="p_cart">
+        <!-- banner -->
+        <div class="container d-flex flex-row align-items-center alert alert-warning" role="alert">
+            <div><i class="fas fa-info-circle"></i></div>
+            <div class="ms-2 fw-bold text-black">訂單狀態：{{editRow.ORDER_STATUS_NA}}</div>
+        </div>
+        <!-- 相關資訊 -->
+        <div class="container bg-white">
+            <div>
+                <!-- 標題 -->
+                <h5 class="fw-bold pt-3">訂單資訊</h5>
+                <!-- 內容 -->
+                <div class="pb-2">
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">下單日期</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{editRow.ORDER_DATE}}</div>
+                    </div>
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">訂購店家</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{editRow.SHOP_NAME}}</div>
+                    </div>
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">配送方式</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{editRow.DELIVERY_GROUP_NAME}}</div>
+                    </div>
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">預計出貨日</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{editRow.SHIP_DATE}}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-4 col-md-3 col-lg-2">物流編號</div><br />
+                        <div class="col-8 col-md-9 col-lg-10">
+                            <div class="mb-1" ng-repeat="item in TRACK_NO">
+                                @*{{item}}*@
+                                @*<a target="_blank" class="ms-1 copy" href="https://www.t-cat.com.tw/Inquire/Trace.aspx?no={{item}}">(宅急便)</a>*@
+                                <span ng-show="(hideTrack[0].index == editRow.ORDER_ID && hideTrack[0].status) || $index < 1" id="{{'trackNo' + editRow.ORDER_ID + $index}}"><a href="https://www.t-cat.com.tw/inquire/TraceDetail.aspx?BillID={{item}}" target="_blank"> {{item}}</a></span>
+                                <a ng-show="(hideTrack[0].index == editRow.ORDER_ID && hideTrack[0].status) || $index < 1" href="javascript:;" class="ms-1 copy" ng-click="copyText('trackNo' + editRow.ORDER_ID + $index)">複製</a>
+                                <a href="javascript:;" class="ms-1 copy" ng-show="$index < 1 && hideTrack[0].status==false && trackList[0].length > 1 " ng-click="show(editRow.ORDER_ID)">更多</a>
+                                <a href="javascript:;" class="ms-1 copy" ng-show="$index < 1 && hideTrack[0].status==true && trackList[0].length > 1 " ng-click="hide(editRow.ORDER_ID)">收回</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <!-- 標題 -->
+                    <h5 class="fw-bold pt-3 border-top">發票資訊</h5>
+                    <!-- 內容 -->
+                    <div class="pb-2">
+                        <div class="row pb-1">
+                            <div class="col-4 col-md-3 col-lg-2">發票抬頭</div>
+                            <div class="col-8 col-md-9 col-lg-10">{{editRow.BUYER_NAME}}</div>
+                        </div>
+                        <div class="row pb-1">
+                            <div class="col-4 col-md-3 col-lg-2">統一編號</div>
+                            <div class="col-8 col-md-9 col-lg-10">{{editRow.BUYER_COPR_NO}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <!-- 標題 -->
+                    <h5 class="fw-bold pt-3 border-top">收件人</h5>
+                    <!-- 內容 -->
+                    <div class="pb-2">
+                        <div class="row pb-1">
+                            <div class="col-4 col-md-3 col-lg-2">聯絡人</div>
+                            <div class="col-8 col-md-9 col-lg-10">{{editRow.RECEIV_NAME}}</div>
+                        </div>
+                        <div class="row pb-1">
+                            <div class="col-4 col-md-3 col-lg-2">聯絡電話</div>
+                            <div class="col-8 col-md-9 col-lg-10">{{editRow.RECEIV_TEL}}</div>
+                        </div>
+                        <div class="row pb-1">
+                            <div class="col-4 col-md-3 col-lg-2">配送地址</div>
+                            <div class="col-8 col-md-9 col-lg-10">{{editRow.RECEIV_CITY}}{{editRow.RECEIV_COUNTRY}}{{editRow.RECEIV_ADDR}}</div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <!-- 標題 -->
+                    <h5 class="fw-bold pt-3 border-top">備註資訊</h5>
+                    <!-- 內容 -->
+                    <div class="pb-2 text-break">
+                        {{editRow.MEMO}}
+                    </div>
+                </div>
+            </div>
+            <!-- collapse -->
+            <div class="container bg-white">
+                <!-- 標題 -->
+                <div class="row mt-3" id="refrigeration_title" data-bs-toggle="collapse" data-bs-target="#refrigeration" aria-expanded="true" aria-controls="refrigeration" onclick="drop(this)">
+                    <button class="d-flex dlex-row justify-content-between text-white px-3 py-2 border border-0 bgc_green">
+                        <div>您訂購的商品</div>
+                        <div><i class="fas fa-caret-down fa-caret-up"></i></div>
+                    </button>
+                </div>
+                <!-- 內容 -->
+                <div class="collapse show" id="refrigeration">
+                    <div class="col row-cols-12 row-cols-lg-12 row-cols-xl-12" ng-show="1==2">
+                        <input type="button" value="修改數量" ng-click="OrderType()" ng-if="editRow.STATUS=='00'" />
+                    </div>
+                    <!-- 商品清單 -->
+                    <div class="row row-cols-1 row-cols-lg-2 row-cols-xl-3">
+
+
+                        <!-- item -->
+                        <div class="col border-bottom py-3" ng-repeat="item2 in detailRow" ng-if="item2.QTY_NEW != 0">
+                            <div class="row mx-0">
+                                <!-- 左 -->
+                                <div class="col-3 px-0">
+                                    <div class="rounded pb_100">
+                                        <!-- 圖片放置 -->
+                                        <img src="~/images/FREONTEND/pic.jpg" />
+                                        <img ng-if="item2.PRODUCT_IMG != ''" src="/images/PLAED05/{{item2.PRODUCT_ID}}/{{item2.PRODUCT_IMG}}" />
+                                    </div>
+                                </div>
+                                <!-- 右 -->
+                                <div class=" col-9 pe-0">
+                                    <!-- 上 -->
+                                    <div class="row g-0 ">
+                                        <div class="col-10">
+                                            <div class="fw-bold fm">{{item2.PRODUCT_NAME}}</div>
+                                            <div class="fs">{{item2.SPEC}}/{{item2.UNIT}}</div>
+                                            @*<div class="fs">商品代碼：{{item2.PRODUCT_NO}}</div>*@
+                                        </div>
+                                        <div class="col-2 d-flex align-self-end justify-content-end fw-bold fm" ng-show="PRICE_DISPLAY == '0'">
+                                            ${{item2.PRICE| number:0}}
+                                        </div>
+
+                                    </div>
+                                    <!-- 下 -->
+                                    <div class="row g-0 fs" ng-if="editRow.STATUS=='00'" ng-show="1==2">
+                                        <div class="row g-0 mx-0 align-items-center ng-scope" ng-if="editRow.STATUS=='00'">
+                                            <div class="col-3 d-flex justify-content-center">
+                                                <button type="button" class="btn bg-tag product_btn align-items-center minus" id="{{item2.PRODUCT_ID}}Reduce" ng-click="reduce(item2)" ng-disabled="OrderQtyCHG">-</button>
+                                            </div>
+                                            <div class="col-6 d-flex justify-content-center">
+                                                <input type="number" class="form-control" id="quantity_{{item2.PRODUCT_ID}}" min="0" ng-model="item2.QTY" only-integer-str ng-change="subtotalChange(item2)" ng-disabled="OrderQtyCHG">
+                                            </div>
+                                            <div class="col-3 d-flex justify-content-center">
+                                                <button type="button" class="btn bg-tag product_btn align-items-center add" id="{{item2.PRODUCT_ID}}Add" ng-click="add(item2)" ng-disabled="OrderQtyCHG">+</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row g-0 fs">
+                                        <div class="col-5">
+                                            <div class="d-flex align-items-end fw-bold product_tag h-100">{{item2.SHIP_TYPE_NA}}產品</div>
+                                        </div>
+                                        <div class="col-7 d-flex align-items-end justify-content-end fw-bold" ng-if="item2.QTY_NEW == null">
+                                            x{{item2.QTY}} {{item2.QTY_NEW}}
+                                        </div>
+                                        <div class="col-7 d-flex align-items-end justify-content-end fw-bold fm" ng-if="item2.QTY_NEW != null">
+                                            <s ng-if="item2.QTY_NEW!=item2.QTY">x{{item2.QTY}}</s>
+                                            <span ng-if="item2.QTY_NEW==item2.QTY">x{{item2.QTY}}</span>
+                                            <span class="text-danger" ng-if="item2.QTY_NEW!=item2.QTY">x{{item2.QTY_NEW}}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <!-- 總結 -->
+            <div class="container bg-white pt-3 pb-2 my-3">
+                <div class="row">
+                    <div class="fs ps-3 pb-1">共{{detailRow.length}}份商品</div>
+                    <div class="fw-bold px-3" ng-show="PRICE_DISPLAY == '0'">
+                        <div class="row pb-1">
+                            <div class="col fw-bold">小計</div>
+                            @*<div class="col text-end" ng-if="editRow.STATUS=='00'">${{getTotal()| number:0}}</div>*@
+
+                            <div class="col text-end" >${{editRow.TNAMT| number:0}}</div>
+                        </div>
+                        <div class="row pb-1">
+                            <div class="col ">運費</div>
+                          @*  <div class="col text-end" ng-if="editRow.STATUS=='00'">
+                                ${{getFee()| number:0}}
+
+                            </div>*@
+                            <div class="col text-end">
+                                ${{editRow.FREIGHT| number:0}}
+
+                            </div>
+                        </div>
+                        <div class="row pb-1"ng-show="editRow.COUPON_DISCOUNT!=null">
+                            <div class="col ">折扣</div>
+                            @*<div class="col text-end text-danger" ng-if="editRow.STATUS=='00'">${{getTotalAmt()| number:0}}</div>*@
+
+                            <div class="col text-end text-danger" >-${{editRow.COUPON_DISCOUNT| number:0}}</div>
+                        </div>
+                        <div class="row pb-1">
+                            <div class="col ">總金額</div>
+                            @*<div class="col text-end text-danger" ng-if="editRow.STATUS=='00'">${{getTotalAmt()| number:0}}</div>*@
+
+                            <div class="col text-end text-danger" >${{editRow.TAMT| number:0}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 按鈕 -->
+            <div class="position-fixed bg-body cart">
+                <div class="container h-100">
+                    <div class="d-flex flex-row align-items-center h-100 " ng-if="editRow.STATUS>=10 && editRow.STATUS!='20'">
+                        <div class="col-12 d-flex justify-content-center">
+                            <a href="~/SHOP/OrderList/orderList" class="text-dark fw-bold">回上頁</a>
+                        </div>
+                    </div>
+                    @*<div class="d-flex flex-row align-items-center h-100 " ng-if="editRow.STATUS=='01'||editRow.STATUS=='02'">
+                        <div class="col-6 d-flex justify-content-center">
+                            <a href="~/SHOP/OrderList/orderList" class="text-dark fw-bold">回上頁</a>
+                        </div>
+                      
+                        <div class="col-6 d-flex justify-content-center" ng-if="editRow.STATUS=='00'||editRow.STATUS=='01'">
+                            02先行移除，以免沒退款就退貨
+                            <a href="#" class="text-dark btn bgc_yellow fw-bold w-100" ng-click="OrderCencel()">取消訂單</a>
+                        </div>
+                        <div class="col-4 d-flex justify-content-center" ng-if="editRow.STATUS=='00'||editRow.STATUS=='01' || editRow.STATUS=='02'">
+                            <button class="col-11 btn bgc_yellow fw-bold" ng-if="editRow.STATUS=='01' || editRow.STATUS=='02'" ng-click="OrderCheck()">確認訂單</button>
+                        </div>
+                    </div>*@
+                    <div class="d-flex flex-row align-items-center h-100 " ng-if="editRow.STATUS ==20">
+                        <div class="d-flex justify-content-center" ng-class="{true:'col-12',false:'col-6'}[FeedbackBtn]">
+                            <a href="~/SHOP/OrderList/orderList" class="text-dark fw-bold">回上頁</a>
+                        </div>
+                          <!-- 驗收按鈕 -->
+                        <button class="col-6 bgc_yellow btn " ng-if="FeedbackBtn==false">
+                            <a href="~/SHOP/OrderAccept/orderFeedback/?ORDER_ID={{editRow.ORDER_ID}}" class="text-dark fw-bold">商品異常回報</a>
+                        </button>
+                        @*<button class="col-6 btn bgc_yellow fw-bold" ng-click="Accept(editRow.ORDER_ID)">確定驗收</button>*@
+                        <!-- 驗收按鈕 -->
+                    </div>
+                    <div class="d-flex flex-row align-items-center h-100 " ng-if="editRow.STATUS=='00'||editRow.STATUS=='01'||editRow.STATUS=='02'">
+                        <div class="col-6 d-flex justify-content-center">
+                            <a href="~/SHOP/OrderList/orderList" class="text-dark fw-bold">回上頁</a>
+                        </div>
+                        @*<div class="col-3 d-flex justify-content-center" ng-if="editRow.STATUS=='00'" ng-show="1==2">
+                            <a href="#" class="text-dark btn bgc_yellow fw-bold w-100" ng-click="OrderSave()">更改訂單</a>
+                        </div>*@
+                        <div class="col-6 d-flex justify-content-center" ng-if="editRow.STATUS=='00'">
+                            <a href="#" class="text-dark btn bgc_yellow fw-bold w-100" ng-click="OrderCencel()">取消訂單</a>
+                        </div>
+                    </div>
+                    
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+    <script type="text/javascript">
+        drop = (myObj) => {
+            document.getElementById(myObj.id).lastElementChild.lastElementChild.lastElementChild.classList.toggle("fa-caret-up");
+        }
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                //程式代碼
+
+                $scope.progNo = 'OrderList';
+                //程式代碼
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.loading = false;
+                $scope.editRow = new Object();
+                $scope.detailRow = new Object();
+                $scope.ORDER_ID = '@ViewBag.ORDER_ID';
+                $scope.TRACK_NO;
+                $scope.trackList = [];
+                $scope.hideTrack = [];
+                $scope.OrderQtyCHG = 1;
+                $scope.PRICE_DISPLAY = '0';
+                if ('@ViewBag.PRICE_DISPLAY' != '') {
+                    $scope.PRICE_DISPLAY = '@ViewBag.PRICE_DISPLAY';
+                }
+                $scope.FEE = new Array();
+               
+                $(function() {
+                    $scope.GetOrderEntity();
+                    $scope.GetNoticeNum();
+               
+                });
+                
+                $scope.getFEEList = function(DELIVERY_GROUP_ID) {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetFEE";     //指定那一個查詢
+                    l_delta.oldRow.DELIVERY_GROUP_ID = DELIVERY_GROUP_ID;
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+
+                                    var count = 0;
+                                    if ($scope.detailRow.filter(word => word.SHIP_TYPE == "00").length > 0) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "00")[0];
+                                        count++;
+                                    }
+                                    if ($scope.detailRow.filter(word => word.SHIP_TYPE == "01").length > 0) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "01")[0];
+                                        count++;
+                                    }
+                                    if ($scope.detailRow.filter(word => word.SHIP_TYPE == "02").length > 0) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "02")[0];
+                                        count++;
+                                    }
+                                    if (count > 1) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "03")[0];
+                                        count++;
+                                    }
+
+                                }
+
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+
+                $scope.GetOrderEntity = function() {
+
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetOrderEntity";     //指定那一個查詢
+                    l_delta.oldRow.ORDER_ID = $scope.ORDER_ID;
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.editRow = a_data.dt1[0];
+                                    $scope.detailRow = a_data.dt2;
+                                    console.log('detail', $scope.detailRow);
+                                    console.log($scope.editRow);
+                                    var ship_date = new Date($scope.editRow.SHIP_DATE)
+                                    var today = new Date()//驗收日期調整
+                                    $scope.FeedbackBtn = ( today.getTime() - ship_date.getTime() ) / (1000 * 3600 * 24) >3 ?true:false
+                                   $scope.getFEEList($scope.editRow.DELIVERY_GROUP_ID);
+                                    if ($scope.editRow.TRACK_NO != null) {
+                                        $scope.TRACK_NO = $scope.editRow.TRACK_NO.split(',');
+                                        if ($scope.TRACK_NO.length > 0) {
+                                            $scope.trackList.push($scope.TRACK_NO);
+                                            $scope.hideTrack.push({ index: $scope.editRow.ORDER_ID, status: false })
+                                        }
+                                    } else {
+                                        $scope.trackList.push([]);
+                                        $scope.hideTrack.push({ index: $scope.editRow.ORDER_ID, status: false })
+                                    }
+                                } else {
+                                    $scope.editRow = a_data.dt1;
+                                    $scope.detailRow = new Object();
+                                }
+
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                    $(".btn-close").click();
+                };
+
+                //抓取物流編號
+                $scope.showTrack = () => {
+                    $scope.Detail_M.map((item, index) => {
+                        //debugger;
+                        console.log('a', item)
+                        if (item.tracK_NO != null) {
+                            var trackNo = item.tracK_NO.split("、");
+                            if (trackNo.length > 0) {
+                                $scope.trackList.push(trackNo);
+                                $scope.hideTrack.push({ index: item.ordeR_ID, status: false })
+                            }
+                        } else {
+                            $scope.trackList.push([]);
+                            $scope.hideTrack.push({ index: item.ordeR_ID, status: false })
+                        }
+                    })
+                }
+
+
+                $scope.getTotal = function() {
+                    var total = 0;
+                    for (var i = 0; i < $scope.detailRow.length; i++) {
+                        var product = $scope.detailRow[i];
+                        total += (product.PRICE * product.QTY);
+                    }
+                    return total;
+                }
+
+                $scope.getFee = function() {
+
+                    var getFee = 0;
+                    console.log(getFee);
+                    if (Object.keys($scope.FEE).length > 0) {
+                        getFee = $scope.FEE.DELIVERY_FEE;
+                        if ($scope.getTotal() >= $scope.FEE.FREE_DELIVERY_FEE) {
+                            getFee = 0;
+                        }
+
+                    }
+
+                    return getFee;
+                }
+
+                $scope.getTotalAmt = function() {
+                    var total = 0;
+                    total = $scope.getTotal() + $scope.getFee();
+
+                    return total;
+                }
+
+                //顯示物流編號
+                $scope.show = (id) => {
+                    $scope.hideTrack.map(item => {
+                        if (item.index == id) item.status = true
+                    })
+                    //$scope.hide[0].status = true;
+                    console.log('show', $scope.hideTrack)
+                }
+                //隱藏物流編號
+                $scope.hide = (id) => {
+                    $scope.hideTrack.map(item => {
+                        if (item.index == id) item.status = false
+                    })
+                    console.log('hide', $scope.hideTrack)
+                }
+                //複製物流編號
+                $scope.copyText = (id) => {
+                    console.log('id', id)
+                    var text = document.getElementById(`${id}`).innerText;
+                    navigator.clipboard.writeText(text);
+                }
+                $scope.OrderCheck = function() {
+                    swal({
+                        position: 'top',
+                        type: 'warning',
+                        title: '提醒',
+                        text: '是否要接受此訂單?',
+                        showConfirmButton: true,
+                        confirmButtonText: '是',
+                        showCancelButton: true,
+                        cancelButtonText: '否',
+                        heightAuto: false
+                    }).then((result) => {
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "OrderCheck";     //指定那一個查詢
+                        l_delta.oldRow.ORDER_ID = $scope.ORDER_ID;
+                        l_delta.oldRow.data_M = $scope.editRow;
+                        l_delta.oldRow.data_D = $scope.detailRow;
+                        myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                            //success
+                            function(a_data) {
+                                $scope.loading = false;
+
+                                var l_OK = a_data.OK;
+                                if (a_data.Result == "true") {
+                                    swal({
+                                        position: 'top',
+                                        type: 'success',
+                                        title: '訂單確認成功！',
+                                        showConfirmButton: false,
+                                        heightAuto: false,
+                                        //timer: 3500
+                                    });
+                                    setTimeout(() => { location.href = '/SHOP/OrderList/orderList'; }, 2000);
+                                } else {
+                                    swal({
+                                        position: 'top',
+                                        type: 'success',
+                                        title: '訂單確認失敗！',
+                                        showConfirmButton: false,
+                                        heightAuto: false,
+                                        //timer: 3500
+                                    });
+                                }
+                            },
+                            //error
+                            function(a_err) {
+                                $scope.loading = false;
+
+                                if (a_err.data.Message) {
+                                    $scope.error = '驗證錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    if (a_err.status == 404) {
+                                        $scope.error = '無法連線訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    } else {
+                                        $scope.error = '連線錯誤訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    }
+                                }
+                                $scope.loading = false;
+                            }
+                        );
+                    })
+                }
+
+                $scope.OrderType = function() {
+                    $scope.OrderQtyCHG = 0;
+                }
+
+                $scope.add = (event) => {
+                    event.QTY = event.QTY + 1;
+                    if (event.QTY > event.QUANTITY) {
+                        event.QTY = event.QUANTITY;
+                    }
+                    $scope.count = $scope.detailRow.filter(word => word.QTY > 0).length;
+                }
+
+                $scope.reduce = (event) => {
+                    event.QTY = event.QTY - 1;
+                    if (event.QTY < 0) {
+                        event.QTY = 0;
+                    }
+                    $scope.count = $scope.detailRow.filter(word => word.QTY > 0).length;
+
+                }
+
+                $scope.subtotalChange = function(event) {
+                    if (event.QTY == null) {
+                        event.QTY = 0;
+                    }
+                    if (event.QTY < 0) {
+                        event.QTY = 0;
+                    }
+                    if (event.QTY > event.QUANTITY) {
+                        event.QTY = event.QUANTITY;
+                    }
+                    //event.QTY = parseInt(event.QTY.toString().replace(/^(0+)|[^\d]+/g, ''));
+
+                    $scope.count = $scope.detailRow.filter(word => word.QTY > 0).length;
+
+                }
+
+                $scope.OrderSave = function() {
+                    swal({
+                        position: 'top',
+                        type: 'warning',
+                        title: '提醒',
+                        text: '確定要修改此訂單?',
+                        showConfirmButton: true,
+                        confirmButtonText: '是',
+                        showCancelButton: true,
+                        cancelButtonText: '否',
+                        heightAuto: false
+                    }).then((result) => {
+
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "OrderSave";     //指定那一個查詢
+                        var obj = new Object;
+                        obj.ORDER_ID = $scope.ORDER_ID;
+                        obj.TNAMT = $scope.getTotal();
+                        obj.FREIGHT = $scope.getFee();
+                        obj.TAMT = $scope.getTotalAmt();
+                        obj.ORDER_DETAIL = JSON.stringify($scope.detailRow);
+
+                        l_delta.oldRow = obj; //參數
+
+                        console.log(obj.ORDER_DETAIL);
+
+                        myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                            //success
+                            function(a_data) {
+                                $scope.loading = false;
+
+                                var l_OK = a_data.OK;
+                                if (a_data.Result == "true") {
+                                    swal({
+                                        position: 'top',
+                                        type: 'success',
+                                        title: '訂單修改成功！',
+                                        showConfirmButton: false,
+                                        heightAuto: false,
+                                        //timer: 3500
+                                    });
+                                    setTimeout(() => { location.href = '/SHOP/OrderList/orderList'; }, 2000);
+                                } else {
+                                    swal({
+                                        position: 'top',
+                                        type: 'success',
+                                        title: '訂單修改失敗！',
+                                        showConfirmButton: false,
+                                        heightAuto: false,
+                                        //timer: 3500
+                                    });
+                                }
+                            },
+                            //error
+                            function(a_err) {
+                                $scope.loading = false;
+
+                                if (a_err.data.Message) {
+                                    $scope.error = '驗證錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    if (a_err.status == 404) {
+                                        $scope.error = '無法連線訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    } else {
+                                        $scope.error = '連線錯誤訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    }
+                                }
+                                $scope.loading = false;
+                            }
+                        );
+                    })
+                }
+
+                $scope.OrderCencel = function() {
+
+                    swal({
+                        position: 'top',
+                        type: 'warning',
+                        title: '提醒',
+                        text: '確定要取消訂單?',
+                        showConfirmButton: true,
+                        confirmButtonText: '是',
+                        showCancelButton: true,
+                        cancelButtonText: '否',
+                        heightAuto: false
+                    }).then((result) => {
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "OrderCencel";     //指定那一個查詢
+                        l_delta.oldRow.ORDER_ID = $scope.ORDER_ID;
+
+                        myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                            //success
+                            function(a_data) {
+                                $scope.loading = false;
+
+                                var l_OK = a_data.OK;
+                                if (a_data.Result == "true") {
+                                    swal({
+                                        position: 'top',
+                                        type: 'success',
+                                        title: '訂單取消成功！',
+                                        showConfirmButton: false,
+                                        heightAuto: false,
+                                        //timer: 3500
+                                    });
+                                    setTimeout(() => { location.href = '/SHOP/OrderList/orderList'; }, 2000);
+                                } else {
+                                    swal({
+                                        position: 'top',
+                                        type: 'success',
+                                        title: '訂單取消失敗！',
+                                        showConfirmButton: false,
+                                        heightAuto: false,
+                                        //timer: 3500
+                                    });
+                                }
+                            },
+                            //error
+                            function(a_err) {
+                                $scope.loading = false;
+
+                                if (a_err.data.Message) {
+                                    $scope.error = '驗證錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    if (a_err.status == 404) {
+                                        $scope.error = '無法連線訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    } else {
+                                        $scope.error = '連線錯誤訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    }
+                                }
+                                $scope.loading = false;
+                            }
+                        );
+                    })
+
+                }
+                $scope.GetNoticeNum = () => {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetNoticeNum";     //指定那一個查詢
+
+
+                    myServer.QuOther({ controller: 'apiShopHome' }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                localStorage.setItem('NoticeNum', a_data.dt1);
+                                $("#noticecount").text(localStorage.getItem('NoticeNum'));
+                            }
+                        }
+                    );
+                }
+
+                //驗收
+                $scope.Accept = (ID) => {
+                    console.log('id', ID)
+                    var M = $scope.editRow;
+                    console.log('M',  $scope.editRow)
+                    console.log('D',   $scope.detailRow)
+                    //href="~/SHOP/OrderAccept/orderCompleted"
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "AcceptOrder";
+                    l_delta.oldRow.ORDER_ID = ID;
+                    l_delta.oldRow.ORDER_M = $scope.editRow;
+                    l_delta.oldRow.ORDER_D = $scope.detailRow;
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+                            console.log('a', a_data);
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                swal("驗收成功", "", "success").then(function() {
+                                    window.location.href = "/SHOP/OrderAccept/orderCompleted?ORDER_ID=" + ID;
+                                });
+                            }
+                        }
+                    );
+                }
+            }
+
+        ]);
+    </script>
+}

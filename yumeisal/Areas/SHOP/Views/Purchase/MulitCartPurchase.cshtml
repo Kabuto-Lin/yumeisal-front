@@ -1,0 +1,737 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/purchase.css" rel="stylesheet">
+}
+    <div class="p_cart" ng-repeat="item2  in  SHOP_LIST">
+        <div>
+            <div>
+                <!-- collapse -->
+                <div class="container bg-white">
+                    <!-- 標題 -->
+                    
+                    <div class="row mt-3" id="freezing_title" >
+                       
+                        <div class="d-flex dlex-row justify-content-between text-white px-3 py-2 bgc_green">
+                            
+                            <div><input type="checkbox" ng-model="item2.CHK" />{{item2.SHOP_NAME}}_商品 ({{(editRow| filter:{ SHOP_ID: item2.SHOP_ID }).length}})</div>
+                            <div><i class="fas fa-caret-down"></i></div>
+                             
+                        </div>
+                    </div>
+                    <!-- 內容 -->
+                    <div class="collapse show" id="freezing">
+
+                        <!-- 商品清單 -->
+                        <div class="row row-cols-1 row-cols-lg-2 row-cols-xl-3">
+                            <!-- item -->
+                            <div class="col border-bottom py-3 bg-white" ng-repeat="item in editRow | filter:{ SHOP_ID: item2.SHOP_ID }">
+                                <div class="row mx-0">
+                                    <div class="col-3 px-0">
+                                        <div class="rounded pb_100">
+                                            <!-- 圖片放置 -->
+                                            <img ng-if="item.PRODUCT_IMG == ''" src="~/images/FREONTEND/pic.jpg" />
+                                            <img ng-if="item.PRODUCT_IMG != ''" src="/images/PLAED05/{{item.PRODUCT_ID}}/{{item.PRODUCT_IMG}}" />
+                                        </div>
+                                        <div>
+                                            <input type="button" value="移除" ng-click="delProduct(item)" />
+                                        </div>
+                                    </div>
+                                    <div class="col-9 pe-0">
+                                        <div class="row g-0 h-100">
+                                            <div class="col-10">
+                                                <div class="fw-bold fm mb-1">{{item.PRODUCT_NAME}}</div>
+                                                <div class="mb-1 fs fw-bold fm ">
+                                                    單位：{{item.UNIT}}
+                                                </div>
+                                                <div class="mb-1 fs fw-bold fm ">
+                                                    規格：{{item.SPEC}}
+                                                </div>
+                                                <div class="fw-bold mb-1 product_tag fs">{{item.SHIP_TYPE_NA}}產品</div>
+                                            </div>
+                                            <div class="col-2 d-flex align-items-center justify-content-end fw-bold h-100 fm" ng-show="PRICE_DISPLAY == '0'">
+                                                ${{item.PRICE| number:0}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mx-0">
+                                    <div class="col-9 ms-auto">
+                                        <div class="row">
+                                            <div class="col-8">
+                                                <div class="row g-0 mx-0 align-items-center">
+                                                    <div class="col-3 d-flex justify-content-center">
+                                                        <button type="button" class="btn bg-tag product_btn align-items-center minus" id="{{item.PRODUCT_ID}}Reduce" ng-click="reduce(item)">-</button>
+                                                    </div>
+                                                    <div class="col-6 d-flex justify-content-center">
+                                                        <input type="number" class="form-control" id="quantity_{{item.PRODUCT_ID}}" min="0" ng-model="item.QTY" only-integer-str ng-change="subtotalChange(item)" ng-focus="item.QTY=null" ng-blur="blur1(item)">
+                                                    </div>
+                                                    <div class="col-3 d-flex justify-content-center">
+                                                        <button type="button" class="btn bg-tag product_btn align-items-center add" id="{{item.PRODUCT_ID}}Add" ng-click="add(item)">+</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 總結 -->
+            <div class="container bg-white pt-3 pb-2 mt-3">
+                <div class="row">
+                    <div class="fs ps-3 pb-1">共{{(editRow| filter:{ SHOP_ID: item2.SHOP_ID }).length}}份商品</div>
+                    <div class="fw-bold px-3" ng-show="PRICE_DISPLAY == '0'">
+                        <div class="row pb-1">
+                            <div class="col fw-bold">小計</div>
+                            <div class="col text-end">${{getTotal(item2.SHOP_ID )| number:0}}</div>
+                        </div>
+                        <div class="row pb-1">
+
+                            <div class="col ">運費</div>
+                            <div class="col text-end">${{getFee(item2.SHOP_ID )| number:0}}</div>
+                        </div>
+                        <div class="row">
+                            <div class=" px-3 py-2 fs">
+                                {{FEE.DELIVERY_KIND_NAME}}購物滿(含){{FEE.FREE_DELIVERY_FEE}}以上免運費，未滿者需自費運費，運費{{FEE.DELIVERY_FEE}}元
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row pb-1">
+                            <div class="col ">總金額</div>
+                            <div class="col text-end text-danger">${{getTotalAmt(item2.SHOP_ID )| number:0}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 按鈕 -->
+            <div class="position-fixed bg-body cart">
+                <div class="container h-100">
+                    <div class="d-flex flex-row align-items-center h-100 ">
+                        <div class="col-4 d-flex justify-content-center">
+                            <a href="~/SHOP/Purchase/MulitProductPurchase" class="text-dark fw-bold">繼續選購</a>
+                        </div>
+                        <button class="col-8 btn bgc_yellow fw-bold"   ng-click="Checkout2()" ng-if="(SHOP_LIST| filter:{ CHK: true }).length <= 1">
+                            結帳
+                        </button>
+                        <button class="col-8 btn bgc_yellow fw-bold" ng-click="Mulit_Checkout()" ng-if="(SHOP_LIST| filter:{ CHK: true }).length >1" >
+                            結帳({{SHOP_LIST.length}})
+                        </button>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .swal2-checkbox button {
+            color: #000000;
+        }
+    </style>
+
+
+    @section Scripts {
+    <script type="text/javascript">
+        //下拉式選單圖樣更改
+        drop = (myObj) => {
+            document.getElementById(myObj.id).lastElementChild.lastElementChild.lastElementChild.classList.toggle("fa-caret-up");
+        }
+
+
+        var myApp = angular.module('myApp', ['ngResource', 'ksijs.directive']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                $scope.progNo = 'Purchase';
+                //程式代碼
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.editRow = JSON.parse(localStorage.getItem('Carts'));
+
+                $scope.loading = false;
+                $scope.namt = 0;
+                $scope.amt = 0;
+                $scope.FEE = new Array();
+                $scope.PRICE_DISPLAY = '0';
+                $scope.SHOP_LIST = new Array();
+                $scope.Requird_Date = "@DateTime.Now.ToString("yyyy/MM/dd")";
+                $scope.DateNow = "@DateTime.Now.ToString("yyyy-MM-dd")";
+                $scope.DateHour = "@DateTime.Now.Hour";
+                $scope.Total = 0;
+                $scope.Fee = 0;
+                $scope.TotalAmt = 0;
+
+                if ('@ViewBag.PRICE_DISPLAY' != '') {
+                    $scope.PRICE_DISPLAY = '@ViewBag.PRICE_DISPLAY';
+                }
+
+                if (!isEmpty(localStorage.getItem('OrderID'))) {
+                    swal({
+                        position: 'top',
+                        type: 'warning',
+                        title: '請重新下訂！',
+                        showConfirmButton: false,
+                        heightAuto: false,
+                        //timer: 3500
+                    });
+                    setTimeout(() => { location.href = '/SHOP/OrderList/orderList'; }, 1000);
+                }
+
+                window.onload = $(function() {
+                    $scope.getFeeList();
+                    $scope.InsLog();
+                    $scope.groupby();
+                    $scope.getTotal();
+                    //debuger;
+                });
+                
+
+                $scope.GetShopList = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetSHOPList";     //指定那一個查詢
+                    $scope.loading = true;
+                    //開始從Server刷新下拉資料
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+
+                                for (var i = 0; i < $scope.SHOP_LIST.length; i++) {
+                                    var children = $.grep(a_data.dt1, function(e) { return e.KEY == $scope.SHOP_LIST[i].SHOP_ID; });
+                                    if (children.length > 0) {
+                                        $scope.SHOP_LIST[i].CHK = true; 
+                                        $scope.SHOP_LIST[i].SHOP_NAME = children[0].DESC;
+                                    }
+                                }
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+
+                $scope.groupby = function() {
+                    $scope.SHOP_LIST =  new Array();
+                    $.each($scope.editRow, function(i, item) {
+                        if ($scope.SHOP_LIST.filter(word => word.SHOP_ID == item.SHOP_ID).length == 0) {
+                            console.log($scope.SHOP_LIST.filter(word => word.SHOP_ID == item.SHOP_ID).length);
+                            var SHOP = new Object();
+                            SHOP.SHOP_ID = item.SHOP_ID;
+                            $scope.SHOP_LIST.push(SHOP);
+                        }
+
+                    });
+
+                    $scope.GetShopList();
+
+                };
+
+                $scope.getFeeList = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetFEE";     //指定那一個查詢
+                    l_delta.oldRow.SHOP_ID = $scope.editRow[0].SHOP_ID;
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+
+                                    var count = 0;
+                                    if ($scope.editRow.filter(word => word.SHIP_TYPE == "00").length > 0) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "00")[0];
+                                        count++;
+                                    }
+                                    if ($scope.editRow.filter(word => word.SHIP_TYPE == "01").length > 0) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "01")[0];
+                                        count++;
+                                    }
+                                    if ($scope.editRow.filter(word => word.SHIP_TYPE == "02").length > 0) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "02")[0];
+                                        count++;
+                                    }
+                                    if (count > 1) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "03")[0];
+                                        count++;
+                                    }
+                                    //$scope.FEE = a_data.dt1[0];
+                                }
+
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+
+                //input加減
+                $scope.reduce = (event) => {
+                    event.QTY = event.QTY - 1;
+                    if (event.QTY < 0) {
+                        event.QTY = 0;
+                    }
+                    $scope.count = $scope.editRow.filter(word => word.QTY > 0).length;
+                    localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+
+                }
+
+                $scope.delProduct = function(e) {
+                    e.QTY = 0;
+
+                    $scope.editRow = $scope.editRow.filter(word => word.QTY > 0);
+                    localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+                    $scope.groupby();
+                }
+
+                $scope.add = (event) => {
+                    event.QTY = event.QTY + 1;
+                    if (event.QTY > event.QUANTITY) {
+                        event.QTY = event.QUANTITY;
+                    }
+
+                    if (event.ULIMIT_QTY > 0) {
+                        var qty = event.ULIMIT_QTY - event.SHOPQTY;
+                        if (event.QTY > qty) {
+                            event.QTY = qty;
+                        }
+                    }
+
+                    $scope.count = $scope.editRow.filter(word => word.QTY > 0).length;
+                    localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+                }
+                $scope.blur1 = function(event) {
+                    if (event.QTY == null) {
+                        event.QTY = 0;
+                    }
+                    $scope.count = $scope.editRow.filter(word => word.QTY > 0).length;
+                    localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+                }
+                $scope.subtotalChange = function(event) {
+                    if (event.QTY == null) {
+                        event.QTY = 0;
+                    }
+                    if (event.QTY < 0) {
+                        event.QTY = 0;
+                    }
+                    if (event.QTY > event.QUANTITY) {
+                        event.QTY = event.QUANTITY;
+                    }
+                    //加入判斷是否有限購
+                    if (event.ULIMIT_QTY > 0) {
+                        var qty = event.ULIMIT_QTY - event.SHOPQTY;
+                        if (event.QTY > qty) {
+                            event.QTY = qty;
+                        }
+                    }
+                    //event.QTY = parseInt(event.QTY.toString().replace(/^(0+)|[^\d]+/g, ''));
+
+                    $scope.count = $scope.editRow.filter(word => word.QTY > 0).length;
+                    localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+
+                }
+
+                $scope.getTotal = function(SHOP_ID) {
+                    var total = 0;
+
+                    for (var i = 0; i < $scope.editRow.filter(word => word.SHOP_ID == SHOP_ID).length; i++) {
+                        var product = $scope.editRow.filter(word => word.SHOP_ID == SHOP_ID)[i];
+                        total += (Math.round(product.PRICE) * product.QTY);
+                    }
+                    $scope.Total = total;
+                    return total;
+                }
+
+                $scope.getFee = function(SHOP_ID) {
+                    var Fee = 0;
+                    if ($scope.FEE != null) {
+                        Fee = $scope.FEE.DELIVERY_FEE;
+                        console.log('total',$scope.getTotal(SHOP_ID))
+                        console.log('fee',$scope.FEE.FREE_DELIVERY_FEE)
+                        if ($scope.getTotal(SHOP_ID) >= $scope.FEE.FREE_DELIVERY_FEE) {
+                            Fee = 0;
+                        }
+                        console.log('getFee', Fee);
+                        $scope.Fee = Fee;
+                    }
+                    return Fee;
+                }
+
+                $scope.getTotalAmt = function(SHOP_ID) {
+                    var total = 0;
+                    //total = $scope.getTotal(SHOP_ID) + $scope.getFee(SHOP_ID);
+                    total = $scope.Total + $scope.Fee;
+                    $scope.TotalAmt = total;
+                    return total;
+                }
+
+                $scope.Checkout2 = function() {
+                    setTimeout(() => {
+                           if ($scope.editRow.filter(word => word.QTY > 0).length == 0) {
+                        $scope.error = '尚未選擇任何商品!';
+                        swal($scope.error, '', 'warning').catch(swal.noop);
+                        return;
+                    }
+                    var msg = "";
+                    for (var i = 0; i < $scope.editRow.filter(word => word.QTY > 0).length; i++) {
+                        if ($scope.editRow.filter(word => word.QTY > 0)[i].DLIMIT_QTY > 0) {
+                            if ($scope.editRow.filter(word => word.QTY > 0)[i].QTY < $scope.editRow.filter(word => word.QTY > 0)[i].DLIMIT_QTY) {
+                                msg = $scope.editRow.filter(word => word.QTY > 0)[i].PRODUCT_NAME + "購買量小於最低購買量" + $scope.editRow.filter(word => word.QTY > 0)[i].DLIMIT_QTY;
+
+                            }
+                        }
+
+                    }
+
+                    if (msg != "") {
+                        $scope.error = msg;
+                        swal($scope.error, '', 'warning').catch(swal.noop);
+                        return;
+                    }
+
+                    
+                    var SHOP_ID = localStorage.getItem('SHOP_ID')
+                    var fee = $scope.Fee;//$scope.getFee(SHOP_ID);
+                    if (fee > 0) {
+                        swal({
+                            position: 'top',
+                            type: 'warning',
+                            title: '提醒',
+                            text: '未達免運門檻，是否繼續結帳',
+                            showConfirmButton: true,
+                            confirmButtonText: '是',
+                            showCancelButton: true,
+                            cancelButtonText: '否',
+                            heightAuto: false
+                        }).then((result) => {
+                            setTimeout(() => {
+                                var shop_id = '0';
+                                if ($scope.SHOP_LIST.filter(word => word.CHK == true).length > 0) {
+                                    shop_id = $scope.SHOP_LIST.filter(word => word.CHK == true)[0].SHOP_ID;
+                                }
+                                localStorage.removeItem("Carts");
+                                localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0 && word.SHOP_ID == shop_id )));
+                                location.href = '/SHOP/Purchase/checkout';
+                            }, 1000);
+                        })
+                    } else {
+                                                        var shop_id = '0';
+                                if ($scope.SHOP_LIST.filter(word => word.CHK == true).length > 0) {
+                                    shop_id = $scope.SHOP_LIST.filter(word => word.CHK == true)[0].SHOP_ID;
+                                }
+                        localStorage.removeItem("Carts");
+                        localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0 && word.SHOP_ID == shop_id )));
+                        location.href = '/SHOP/Purchase/checkout';
+                    }
+                    }
+                 
+                    ,800)
+                   
+
+                    
+                }
+
+                $scope.Mulit_Checkout = function(e) {
+                    if ($scope.editRow.filter(word => word.QTY > 0).length == 0) {
+                        $scope.error = '尚未選擇任何商品!';
+                        swal($scope.error, '', 'warning').catch(swal.noop);
+                        return;
+                    }
+
+                    var msg = "";
+                    for (var i = 0; i < $scope.editRow.filter(word => word.QTY > 0).length; i++) {
+                        if ($scope.editRow.filter(word => word.QTY > 0)[i].DLIMIT_QTY > 0) {
+                            if ($scope.editRow.filter(word => word.QTY > 0)[i].QTY < $scope.editRow.filter(word => word.QTY > 0)[i].DLIMIT_QTY) {
+                                msg = $scope.editRow.filter(word => word.QTY > 0)[i].PRODUCT_NAME + "購買量小於最低購買量" + $scope.editRow.filter(word => word.QTY > 0)[i].DLIMIT_QTY;
+
+                            }
+                        }
+
+                    }
+
+                    if (msg != "") {
+                        $scope.error = msg;
+                        swal($scope.error, '', 'warning').catch(swal.noop);
+                        return;
+                    }
+
+                    $.each($scope.SHOP_LIST, function(i, item) {
+                        item.SHIP_DATE = $scope.getRequird_Date2($scope.FEE);
+                        item.TNAMT = $scope.Total;//$scope.getTotal(item.SHOP_ID);
+                        item.FREIGHT = $scope.Fee;//$scope.getFee(item.SHOP_ID);
+                        item.TAMT = $scope.TotalAmt;//$scope.getTotalAmt(item.SHOP_ID);
+
+
+                        item.PRODUCT_LIST = $scope.editRow.filter(word => word.QTY > 0 && word.SHOP_ID == item.SHOP_ID);
+
+                    });
+
+                    swal({
+                        position: 'top',
+                        type: 'warning',
+                        title: '提醒',
+                        text: '多店家訂購，無法修改訂單資料，是否確定送出？',
+                        showConfirmButton: true,
+                        confirmButtonText: '是',
+                        showCancelButton: true,
+                        cancelButtonText: '否',
+                        heightAuto: false
+                    }).then((result) => {
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "InsMULITORDER";     //指定那一個查詢
+                        l_delta.oldRow.ORDER_DETAIL = JSON.stringify($scope.SHOP_LIST); //參數
+
+                        $scope.loading = true;
+                        //開始從Server刷新下拉資料
+                        myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                            //success
+                            function(a_data) {
+
+                                console.log(a_data)
+                                if (a_data.Result == "true") {
+                                    swal({
+                                        position: 'top',
+                                        type: 'success',
+                                        title: '訂單送出成功！',
+                                        showConfirmButton: false,
+                                        heightAuto: false,
+                                        //timer: 3500
+                                    });
+                                    localStorage.removeItem("Carts");
+                                    setTimeout(() => { location.href = '/SHOP/OrderList/orderList'; }, 1000);
+                                    $scope.InsLog('訂單送出成功', "");
+                                } else {
+                                    $scope.loading = false;
+                                    $scope.error = '訂單送出失敗' + a_data.Msg;
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                    $scope.InsLog('訂單送出失敗' + $scope.error, "");
+                                }
+                            },
+                            //error
+                            function(a_err) {
+                                if (a_err.data.Message) {
+                                    $scope.error = '驗證錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    if (a_err.status == 404) {
+                                        $scope.error = '無法連線訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    } else {
+                                        $scope.error = '連線錯誤訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    }
+                                }
+
+                                $scope.loading = false;
+                            }
+                        );
+                    })
+
+
+                }
+
+                $scope.InsLog = function() {
+
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "OrderLog";     //指定那一個查詢
+                    l_delta.oldRow.PROGRAM = "購物車";
+                    l_delta.oldRow.MESSAGE = JSON.stringify($scope.editRow.filter(word => word.QTY > 0));
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                        },
+                        //error
+                        function(a_err) {
+
+                            $scope.loading = false;
+                        }
+                    );
+                }
+                   
+
+                $scope.getRequird_Date2 = function(e) {
+                    var date = "@DateTime.Now.ToString("yyyy/MM/dd")";
+                    var day = new Date(date);
+                    var firstDay = new Date("@DateTime.Now.ToString("yyyy-MM-dd")");
+                    var hour = $scope.DateHour;
+
+
+                    if (e != null & e.toString() != "{}") {
+                        if (e.DELVERY_SHIP_DAY != undefined) {
+                            var weekD = e.DELIVERY_DATE.split(','); //出貨日星期 1345
+                            console.log('weekD', weekD);
+                            var weekDay = firstDay.getDay();
+                            var isWork = false;
+                            var delay_ship_day = e.DELVERY_SHIP_DAY //延後出貨天數 5
+                            //判斷是否為工作日
+                            if ($.inArray(weekDay.toString(), weekD) != -1) {
+                                isWork = true;
+                            };
+                            var cnt = 0;
+                            var i = 0;
+                            var cnt2 = 0;
+                            console.log("延遲日" + delay_ship_day);
+                            //判斷是否在早上8點前
+                            if (hour >= 8) {
+
+                            } else {
+                                firstDay.setDate(firstDay.getDate() - 1);
+                            }
+
+                            while (cnt < 10) {
+
+                                firstDay.setDate(firstDay.getDate() + 1);
+                                weekDay = firstDay.getDay();
+                                //如果是工作日+1
+                                if ($.inArray(weekDay.toString(), weekD) != -1) {
+                                } else {
+                                }
+                                cnt = cnt + 1;
+
+                                if (cnt >= delay_ship_day && ($.inArray(weekDay.toString(), weekD) != -1)) {
+                                    if (cnt2 > 0) {
+                                        //firstDay.setDate(firstDay.getDate() - 1);
+                                    }
+                                    break;
+                                }
+                                if (i > 10) {
+                                    break;
+                                }
+
+                                i++;
+                            }
+                        }
+                    }
+                    weekDay = firstDay.getDay();
+                    switch (weekDay) {
+                        case 0:
+                            $scope.WEEK = "日";
+                            break;
+                        case 1:
+                            $scope.WEEK = "一";
+                            break;
+                        case 2:
+                            $scope.WEEK = "二";
+                            break;
+                        case 3:
+                            $scope.WEEK = "三";
+                            break;
+                        case 4:
+                            $scope.WEEK = "四";
+                            break;
+                        case 5:
+                            $scope.WEEK = "五";
+                            break;
+                        case 6:
+                            $scope.WEEK = "六";
+                            break;
+                        default:
+                            break;
+                    };
+
+                    date = firstDay.format("yyyy/MM/dd");
+                    return date;
+
+                };
+
+                //字串轉日期
+                String.prototype.toDate = function() {
+                    var temp = this.toString();
+
+                    temp = temp.replace(/-/g, "/");
+
+                    var date = new Date(Date.parse(temp));
+
+                    return date;
+                }
+                //日期轉字串
+                Date.prototype.format = function(format) {
+                    var o = {
+                        "M+": this.getMonth() + 1, //month
+                        "d+": this.getDate(), //day
+                        "H+": this.getHours(), //hour
+                        "m+": this.getMinutes(), //minute
+                        "s+": this.getSeconds(), //second
+                        "q+": Math.floor((this.getMonth() + 3) / 3), //quarter
+                        "S": this.getMilliseconds() //millisecond
+                    }
+
+                    if (/(y+)/.test(format)) {
+                        format = format.replace(RegExp.$1, (this.getFullYear() + "").substr(4 - RegExp.$1.length));
+                    }
+
+                    for (var k in o) {
+                        if (new RegExp("(" + k + ")").test(format)) {
+                            format = format.replace(RegExp.$1, RegExp.$1.length == 1 ? o[k] : ("00" + o[k]).substr(("" + o[k]).length));
+                        }
+                    }
+                    return format;
+                }
+
+                var DateDiff = function(sDate1, sDate2) { // sDate1 和 sDate2 是 2016-06-18 格式
+                    var aDate, oDate1, oDate2, iDays
+                    aDate = sDate1.split("/")
+                    oDate1 = new Date(aDate[1] + '/' + aDate[2] + '/' + aDate[0]) // 轉換為 06/18/2016 格式
+                    aDate = sDate2.split("/")
+                    oDate2 = new Date(aDate[1] + '/' + aDate[2] + '/' + aDate[0])
+                    iDays = parseInt(Math.abs(oDate1 - oDate2) / 1000 / 60 / 60 / 24) // 把相差的毫秒數轉換為天數
+                    return iDays;
+                };
+
+            }
+
+        ]);
+    </script>
+}

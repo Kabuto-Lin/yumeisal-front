@@ -1,0 +1,16 @@
+# front-end
+node_modules/
+dist/
+.env
+.env.*
+
+# dotnet / VS (避免你資料夾混到也不會被加進來)
+.vs/
+bin/
+obj/
+
+# OS/Editor
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

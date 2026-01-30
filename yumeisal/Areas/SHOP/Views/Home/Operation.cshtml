@@ -1,0 +1,517 @@
+﻿@using Newtonsoft.Json;
+@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/member.css" rel="stylesheet">
+    <link href="~/css/YUMEI/qa.css" rel="stylesheet">
+}
+
+
+    <style>
+        img {
+            max-width: 100%;
+            display: block;
+            margin: auto;
+        }
+
+        .direction {
+            text-align: center;
+        }
+
+        .title-bar {
+            border-left: 7px solid #7B9414;
+            padding-left: 10px;
+            font-size: 30px;
+        }
+        .row-tab {
+            font-size:1.5rem;
+        }
+        .row-tab p{
+            font-size:1rem;
+        }
+        .ym-color {
+            color: #fff;
+            background-color: #7B9414;
+            border-color: #7B9414;
+        }
+        .mt-6 {
+            margin-top: 4rem !important;
+        }
+    </style>
+    <!-- select 
+    <div class="container sticky-top" style="background-color: rgba(190, 190, 190, 0.7)">
+        <div class="row d-flex align-items-center py-3 border-bottom">
+            <div class="col-3 fw-bold text-secondary">選擇操作流程</div>
+            <div class="col-9 ">
+                <select class="form-select py-2 ng-pristine ng-valid ng-not-empty ng-touched" id="slt1" ng-model="OPERATION" ng-change="PROCESS_CHG()" @*ng-model="OPERATION" ng-options="m.KEY as m.DESC for m in opData.OPERATION_DL"*@>
+                    <option label="請選擇" value="" selected="selected">請選擇</option>
+                    @*<option label="商品訂購流程" value="tab_1">商品訂購流程</option>*@
+                    @*<option label="LINE 推播綁定與解除" value="tab_2">LINE 推播綁定</option>*@
+                    @*<option label="出貨流程" value="tab_3">出貨流程</option>*@
+                    @*<option label="驗收流程" value="tab_4">驗收流程</option>*@
+                    <option ng-repeat="item in opData.OPERATION_DL"  value="{{item.KEY}}" >{{item.DESC}}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    -->
+    <div id="process" class="container">
+        <div>
+            <ul class="py-2 mb-0">
+                <li class="fw-bold fd" ng-repeat="item in opData.OPERATION_DL" ng-click="PROCESS_CLICK(item.KEY)">
+                    {{item.DESC}}
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="back" class="container fixed-bottom">
+        <div class="d-flex justify-content-end" ng-click="Back()">
+            <p class="d-flex justify-content-center align-items-center fw-bold text-secondary">返回</p>
+        </div>
+    </div>
+
+    <!-- 商品訂購流程 -->
+    <div class="container" id="tab_1">
+        <div class="row fs-3 mt-2">商品訂購流程</div>
+        <div class="row mt-2 title-bar">步驟一：</div>
+        <div class="row justify-content-md-center">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Purchase/Purchase01.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>點選商品訂購</div>
+            </div>
+        </div>
+
+        <div class="row title-bar">步驟二：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Purchase/Purchase02.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>
+                    <ul>
+                        <li>1.按+-可以調整數量。</li>
+                        <li>2.按愛心可以加入常用採購(下次進入商品採購會顯示在上方)。</li>
+                        <li>3.採購項目點選<span class="mark">購物車</span>進入購物車。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row title-bar">步驟三：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Purchase/Purchase03.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>
+                    <ul>
+                        <li>1.按+-可以調整數量。</li>
+                        <li>2.按移除可以刪除此商品。</li>
+                        <li>3.點選<span class="mark">結帳</span>進入結帳畫面。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row title-bar">步驟四：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Purchase/Purchase04.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>於此畫面時，拉至下方調整訂單基本資料(基本資料帶預設店家資料）。</div>
+            </div>
+        </div>
+
+        <div class="row title-bar">步驟五：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Purchase/Purchase05.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>
+                    <ul>
+                        <li>按<span class="mark">更改收貨地址</span>，可以挑選其他已建立的收貨資料。</li>
+                        <li>點選<span class="mark">送出</span>完成結帳流程。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row title-bar">步驟六：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Purchase/Purchase06.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>進入更改出貨明細，按下<span class="mark">選取</span>，選擇本次的收貨資料。</div>
+            </div>
+        </div>
+
+        <div class="row title-bar">步驟七：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Purchase/Purchase07.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>結帳流程完成後，轉跳至訂購單查詢的畫面。</div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- LINE Notify綁定 -->
+    <div class="container" id="tab_2">
+        <div class="row fs-3 mt-2">LINE 推播綁定</div>
+        <div class="row mt-2 title-bar">步驟一：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Notify_old/Notify01.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>點選會員中心</div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟二：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Notify_old/Notify02.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>點選Line推播綁定</div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟三：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Notify_old/Notify03.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>點選綁定到Line Notify</div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟四：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Notify_old/Notify04.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>
+                    <ul>
+                        <li>選擇需要推播的群組或1對1通知</li>
+                        <li>選擇完成後，點選<span class="mark">同意並連動</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟五：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Notify_old/Notify05.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>若要解除綁定，點選<span class="mark">解除連動到Line Notify</span>後即可停止推播</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 出貨流程 -->
+    <div class="container" id="tab_3">
+        <div class="row fs-3 mt-2">出貨流程</div>
+        <div class="row mt-2 title-bar">步驟一：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Shipping/Shipping01.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>點選會員中心</div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟二：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Shipping/Shipping02.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>點選收貨資訊維護</div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟三：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Shipping/Shipping03.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>
+                    <ul>
+                        <li>要新增資訊，點選<span class="mark">新增</span></li>
+                        <li>要編輯資訊，點選<span class="mark">編輯</span></li>
+                        <li>要刪除資訊，點選<span class="mark">刪除</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟四：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Shipping/Shipping04.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>
+                    <ul>
+                        <li><span class="mark">*</span>為必填資料</li>
+                        <li>資料填寫完成後，點選<span class="mark">新增</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 驗收流程 -->
+    <div class="container" id="tab_4">
+        <div class="row fs-3 mt-2">驗收流程</div>
+        <div class="row mt-2 title-bar">步驟一：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Accepting/Accepting01.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>點選驗收作業</div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟二：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Accepting/Accepting02.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>點選<span class="mark">檢視其他商品</span>，進入驗收單</div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟三：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Accepting/Accepting03.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>
+                    <ul>
+                        <li>如果訂單無誤，點選<span class="mark">確定驗收</span>（如果再出貨後三天內沒有確定驗收，三天後訂單自行驗收）。</li>
+                        <li>如商品有問題點，點選<span class="mark">選訂單反饋</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟四：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Accepting/Accepting04.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>
+                    <ul>
+                        <li>如產品有問題請提供照片及驗收狀況說明，如無提供則不認列產品有問題。</li>
+                        <li>輸入完意見按下<span class="mark">送出</span>，客服會盡快回復處理。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4 title-bar">步驟五：</div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <img src="/images/OperationProcess/Accepting/Accepting05.jpg">
+            </div>
+            <div class="col-md-6 mb-3 m-auto d-block">
+                <div>轉跳至查詢頁面</div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div id="content"></div>
+
+    <footer>
+        <p class="text-center mb-0 py-2">
+            有任何問題請透過以下方式詢問
+            <br>
+            Email：service@yumeifarm.tw
+            <br>
+            LINE&nbsp;ID：@@tdk0118w
+        </p>
+    </footer>
+
+    @section Scripts {
+    <script src="~/js/YUMEI/operation.js"></script>
+    <script type="text/javascript">
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                //程式代碼
+                $scope.progNo = 'ShopHome';
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.loading = false;
+                $scope.NewsList = new Object;
+                $scope.News_quantity = 4;
+                $scope.BannerList = new Object;
+                $scope.opData = new Object;
+                $scope.PASS_NO = "@ViewBag.PASS_NO";
+                $scope.OPERATION = "";
+                var OPERATION = @Html.Raw(ViewBag.OPERATION);
+                console.log('OPERATION', OPERATION)
+                //console.log('tab', tab.sort(function(a, b) {
+                //        return a.sort - b.sort
+                //    }))
+                if(isEmpty(OPERATION)){
+                    OPERATION = tab.sort(function(a, b) {
+                        return a.sort - b.sort
+                    })
+                }
+                $(function() {
+                    onload();
+                    $scope.PROCESS_CHG();
+                });
+                
+                //選單選擇前全部隱藏
+                $('#tab_1').hide();
+                $('#tab_2').hide();
+                $('#tab_3').hide();
+                $('#tab_4').hide();
+                $("#back").hide();
+
+                $('#slt1').change(function() {
+                    if ($('#slt1').val() == '0') {
+                        $('#tab_1').hide();
+                        $('#tab_2').hide();
+                        $('#tab_3').hide();
+                        $('#tab_4').hide();
+                    } else if ($('#slt1').val() == 'tab_1') {
+                        $('#tab_1').show();
+                        $('#tab_2').hide();
+                        $('#tab_3').hide();
+                        $('#tab_4').hide();
+                    } else if ($('#slt1').val() == 'tab_2') {
+                        $('#tab_1').hide();
+                        $('#tab_2').show();
+                        $('#tab_3').hide();
+                        $('#tab_4').hide();
+                    } else if ($('#slt1').val() == 'tab_3') {
+                        $('#tab_1').hide();
+                        $('#tab_2').hide();
+                        $('#tab_3').show();
+                        $('#tab_4').hide();
+                    } else if ($('#slt1').val() == 'tab_4') {
+                        $('#tab_1').hide();
+                        $('#tab_2').hide();
+                        $('#tab_3').hide();
+                        $('#tab_4').show();
+                    } else {
+                        $('#tab_1').hide();
+                        $('#tab_2').hide();
+                        $('#tab_3').hide();
+                        $('#tab_4').hide();
+                    }
+                });
+
+
+                function onload () {
+                    var temp = ["步驟一", "步驟二", "步驟三", "步驟四", "步驟五", "步驟六", "步驟七", "步驟八", "步驟九", "步驟十"];
+                    
+                for (var i = 0; i < OPERATION.length; i++) {
+                    var context = $(`
+                    <div class="container" id="${OPERATION[i].CODE_NO}">
+                        <div class="row fs-3 mt-2">${OPERATION[i].CODE_TXT}</div>
+                        <div id="${OPERATION[i].CODE_NO}_tab"></div>
+                    </div>`);
+                    $('#content').append(context);
+
+                    for (var x = 0; x < OPERATION[i].NUM; x++) {
+                        var text = "";
+                        if (operation[OPERATION[i].CODE_NO] != undefined) {
+                            if (operation[OPERATION[i].CODE_NO].length > 0) {
+                            text = operation[OPERATION[i].CODE_NO][x];
+                        }
+                        var imgs = $(`
+                        <div class="row mt-2 title-bar">${temp[x]}：</div>
+                            <div class="row">
+                                <div class="col-md-10 mb-3 m-auto d-block">
+                                    <div class="row-tab">
+                                        ${text}
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <img src="/images/OperationProcess/${OPERATION[i].CODE_NO}/${OPERATION[i].CODE_NO}${(x + 1).toString().padStart(2, 0)}.jpg">
+                                </div>
+                           </div>
+                            `);
+                        $(`#${OPERATION[i].CODE_NO}_tab`).append(imgs);
+                        }
+                        
+                    }
+                }
+                }
+
+                var delta = newDeltaQuOther();
+                delta.name = "OperationProcess";
+                myServer.QuOther({ controller: $scope.progApi }, delta,
+                    function(result) {
+                        console.log('result',result);
+                        if (result) {
+                            $scope.opData.OPERATION_DL = result.dt2;
+                        }
+                    },
+                    function(error) {
+                        console.log('Error', error);
+                    }
+                );
+
+                $scope.PROCESS_CHG = function() {
+
+                    angular.forEach(OPERATION, function(item) {
+                        if (item.CODE_NO == $scope.OPERATION) {
+                            $("#" + $scope.OPERATION).show();
+                        }else{
+                            $("#" + item.CODE_NO).hide();
+                        }
+                    })
+
+                    $(window).scrollTop(0);
+                }
+                
+                $scope.PROCESS_CLICK = function(target) {
+                    $scope.OPERATION = target;
+                    $("#process").hide();
+                    $("#back").show();
+                    angular.forEach(OPERATION, function(item) {
+                        if (item.CODE_NO == target) {
+                            $("#" + target).show();
+                        }else{
+                            $("#" + item.CODE_NO).hide();
+                        }
+                    })
+                }
+
+                $scope.Back = function() {
+                    $("#process").show();
+                    $("#back").hide();
+                    angular.forEach(OPERATION, function(item) {
+                        $("#" + item.CODE_NO).hide();
+                    })
+                }
+            }]);
+    </script>
+}

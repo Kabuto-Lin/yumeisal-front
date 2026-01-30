@@ -1,0 +1,74 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/news.css" rel="stylesheet">
+}
+
+    <div class="container">
+        <div class="news_in">
+            <h3><b>{{editRow.NEWS_TITLE}}</b></h3>
+            <p style="color:#9A9A9A;">
+                <i class="far fa-clock"></i>
+                <span>{{editRow.NEWS_DATE}}</span>
+            </p>
+            <img class="news_img" ng-if="editRow.NEWS_IMG !=''" src="/images/PLAED03/{{editRow.NEWS_ID}}/{{editRow.NEWS_IMG}}" alt="">
+            <div id="newsContent" ng-bind-html="editRow.NEWS_CONTENT"></div>
+
+        </div>
+    </div>
+    <style>
+        #newsContent img {
+            width:100%;
+        }
+    </style>
+    @section Scripts {
+    <script type="text/javascript">
+
+        var myApp = angular.module('myApp', ['ngResource','ngSanitize']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                //程式代碼
+                $scope.progNo = 'News';
+                $scope.progApi = 'api' + $scope.progNo;
+
+                $scope.loading = false;
+                $scope.editRow = new Object();
+                $scope.NEWS_ID = '@ViewBag.NEWS_ID';
+                $scope.content = '<p></p>'; 
+                $(function() {
+                    $scope.GetNews();
+                });
+
+                $scope.GetNews = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetNewsEntity";     //指定那一個查詢
+                    l_delta.oldRow.NEWS_ID = $scope.NEWS_ID;
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.editRow = a_data.dt1[0];
+                                }
+                            }
+                        }
+                    );
+                };
+
+            }]);
+    </script>
+}

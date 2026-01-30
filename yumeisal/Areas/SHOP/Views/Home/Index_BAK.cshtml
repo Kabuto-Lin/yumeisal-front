@@ -1,0 +1,177 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+    
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/index.css" rel="stylesheet">
+}
+
+    <div class="text-center hello">
+        <span>Hi，{{PASS_NO}}</span>
+    </div>
+    <div id="carousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#carousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#carousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#carousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item {{item.class}}" ng-repeat="item in BannerList">
+                <img src="~/images/PLAED04/{{item.BANNER_ID}}/{{item.BANNER_IMG}}" class="d-block w-100">
+            </div>
+
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#carousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+    <div class="news">
+        <div class="container">
+            <div ng-repeat="item in NewsList">
+                &nbsp; <span>[{{item.NEWS_DATE}}]</span> &nbsp;
+                <span class="text-black">{{item.NEWS_TITLE}}</span>
+            </div>
+        </div>
+    </div>
+    <div class="container mb-3">
+        <div class="row row-cols-2 row-cols-md-6 g-2">
+            <div>
+                <a class="option bgc_gray" href="~/SHOP/News/news">
+                    <div class="m-auto text-center">
+                        <i class="fas fa-newspaper"></i>
+                        <p class="mb-0 mt-2">最新消息</p>
+                    </div>
+                </a>
+            </div>
+            <div>
+                <a class="option bgc_orange" href="~/SHOP/Purchase/productPurchase">
+                    <div class="m-auto text-center">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p class="mb-0 mt-2">商品採購</p>
+                    </div>
+                </a>
+            </div>
+            <div>
+                <a class="option bgc_green" href="~/SHOP/OrderList/orderList">
+                    <div class="m-auto text-center">
+                        <i class="fas fa-list-alt"></i>
+                        <p class="mb-0 mt-2">採購單查詢</p>
+                    </div>
+                </a>
+            </div>
+            <div>
+                <a class="option bgc_yellow" href="~/SHOP/OrderAccept/orderAccept">
+                    <div class="m-auto text-center">
+                        <i class="fas fa-clipboard-check"></i>
+                        <p class="mb-0 mt-2">驗收作業</p>
+                    </div>
+                </a>
+            </div>
+            <div>
+                <a class="option bgc_pink" href="~/SHOP/Member/userCenter">
+                    <div class="m-auto text-center">
+                        <i class="fas fa-user"></i>
+                        <p class="mb-0 mt-2">會員中心</p>
+                    </div>
+                </a>
+            </div>
+            <div>
+                <a class="option bgc_darkgreen" href="~/SHOP/Home/Logout">
+                    <div class="m-auto text-center">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <p class="mb-0 mt-2">登出</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p class="text-center mb-0 py-2">
+            有任何問題請透過以下方式詢問
+            <br>
+            Email：xxx@mail.com
+            <br>
+            LINE&nbsp;ID：@@xxx
+        </p>
+    </footer>
+
+
+    @section Scripts {
+    <script type="text/javascript">
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                //程式代碼
+                $scope.progNo = 'ShopHome';
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.loading = false;
+                $scope.NewsList = new Object;
+                $scope.BannerList = new Object;
+                $scope.PASS_NO = "@ViewBag.PASS_NO";
+                $(function() {
+                    $scope.GetNews();
+                    $scope.GetBanner();
+                });
+
+                $scope.GetNews = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetNews";     //指定那一個查詢
+
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.NewsList = a_data.dt1;
+                                }
+                            }
+                        }
+                    );
+                };
+                $scope.GetBanner = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetBanner";     //指定那一個查詢
+
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+
+                                    
+                                    a_data.dt1[0].class = "active";
+                                    $scope.BannerList = a_data.dt1;
+                                    
+                                }
+                            }
+                        }
+                    );
+                };
+
+            }]);
+    </script>
+}

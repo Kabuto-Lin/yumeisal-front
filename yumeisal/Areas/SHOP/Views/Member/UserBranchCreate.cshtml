@@ -1,0 +1,663 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/member.css" rel="stylesheet">
+}
+
+    <div>
+        <div class="container">
+            <!-- 分店狀態 -->
+            <form method="post">
+                <div class="py-3 border-bottom">
+                    <div class="mb-3">
+                        <label class="form-label must">分店狀態</label>
+                        <div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="status" id="start" ng-model="editRow.STATUS" ng-value="'1'">
+                                <label class="form-check-label" for="start">
+                                    啟用
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="status" id="stop" ng-model="editRow.STATUS" ng-value="'0'" />
+                                <label class="form-check-label" for="stop">
+                                    停用
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row row-cols-1 row-cols-md-2">
+                        @* <div class="col mb-3">
+                    <label for="companyName" class="form-label must">公司名稱</label>
+                    <input type="text" class="form-control" id="companyName">
+                    </div>*@
+                        <div class="col mb-3">
+                            <label for="shopName" class="form-label must">餐廳/商店 名稱</label>
+                            <input type="text" class="form-control" id="shopName" ng-model="editRow.SHOP_NAME" name="shopName" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="branchName" class="form-label must">分店/門市 名稱</label>
+                            <input type="text" class="form-control" id="branchName" ng-model="editRow.SHOP_BRANCH" name="branchName" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 發票資訊 -->
+                <div class="py-3 border-bottom">
+                    <div class="row row-cols-1 row-cols-md-2 d-flex align-items-end my-2">
+                        <div class="col mb-3">
+                            <div class="row align-items-end">
+                                <h4 class="col mb-0 fw-bold success">發票資訊</h4>
+                                <div class="col form-check mb-0">
+                                    <input class="form-check-input " type="checkbox" value="" id="InvoiceInformation" name="InvoiceInformation" ng-model="editRow.CORP_STATUS" ng-false-value="0" ng-true-value="1" />
+                                    <label class="form-check-label" for="InvoiceInformation">
+                                        同總公司發票資訊
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row row-cols-1 row-cols-md-2" ng-show="editRow.CORP_STATUS == 0 || editRow.CORP_STATUS == null">
+                        <div class="col mb-3">
+                            <label for="invoiceHeader" class="form-label must">發票抬頭</label>
+                            <input type="text" class="form-control" id="invoiceHeader" ng-model="editRow.SHOP_BUYER_NA" name="invoiceHeader" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="uniformNumbers" class="form-label must">統一編號</label>
+                            <input type="text" class="form-control" id="uniformNumbers" ng-model="editRow.SHOP_CORP_NO" name="uniformNumbers" />
+                        </div>
+                    </div>
+                </div>
+                <!-- 商品群組、配送方法、付款方式-->
+                @*<div class="py-3 border-bottom">
+            <div class="row row-cols-1 row-cols-md-2 d-flex align-items-end my-2">
+            <div class="col mb-3">
+            <div class="row align-items-end">
+            <h4 class="col mb-0 fw-bold success">商品及配送資訊</h4>
+            <div class="col form-check mb-0">
+            <input class="form-check-input " type="checkbox" value="" id="InvoiceInformation2" name="InvoiceInformation2" ng-model="editRow.GROUP_STATUS" ng-false-value="0" ng-true-value="1" />
+            <label class="form-check-label" for="InvoiceInformation2">
+            同總公司資訊
+            </label>
+            </div>
+            </div>
+            </div>
+            </div>
+            <div class="row " ng-show="editRow.GROUP_STATUS == 0 || editRow.GROUP_STATUS == null">
+            <div class="col-4 mb-3">
+            <label for="PRODUCT_GROUP" class="form-label must">商品群組</label>
+            <select name="PRODUCT_GROUP" id="PRODUCT_GROUP" class="form-select" ng-model="editRow.PRODUCT_GROUP_ID" ng-required="true" ng-options="m.KEY as m.DESC for m in PRODUCT_GROUP_LIST">
+            <option selected>請選擇</option>
+            </select>
+            </div>
+            <div class="col-4 mb-3">
+            <label for="DELIVERY_TYPE" class="form-label must">配送方法</label>
+            <select name="DELIVERY_TYPE" id="DELIVERY_TYPE" class="form-select" ng-model="editRow.DELIVERY_TYPE_ID" ng-required="true" ng-options="m.KEY as m.DESC for m in SHIP_METHOD">
+            <option selected>請選擇</option>
+            </select>
+            </div>
+            <div class="col-4 mb-3">
+            <label for="PAYMENT_METHOD" class="form-label must">付款方式</label>
+            <select name="PAYMENT_METHOD" id="PAYMENT_METHOD" class="form-select" ng-model="editRow.PAYMENT_METHOD" ng-required="true" ng-options="m.KEY as m.DESC for m in PAYMENT_METHOD">
+            <option selected>請選擇</option>
+            </select>
+            </div>
+            </div>
+            </div>*@
+                <!-- 負責人 -->
+                <div class="py-3">
+                    <div class="row row-cols-1 row-cols-md-2">
+                        <div class="col mb-3">
+                            <label for="responsiblePerson" class="form-label must">負責人</label>
+                            <input type="text" class="form-control" id="responsiblePerson" ng-model="editRow.SHOP_PRINCIPAL" name="responsiblePerson" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="companyPhone" class="form-label must">公司電話</label>
+                            <input type="text" class="form-control" id="companyPhone" ng-model="editRow.SHOP_PRINCIPAL_TEL" name="companyPhone" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="contactPerson" class="form-label must">聯絡人</label>
+                            <input type="text" class="form-control" id="contactPerson" ng-model="editRow.SHOP_CONTACT" name="contactPerson" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="contactPersonPhone" class="form-label must">聯絡人電話</label>
+                            <input type="text" class="form-control" id="contactPersonPhone" ng-model="editRow.SHOP_CONTACT_TEL" name="contactPersonPhone" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="contactPersonEmail" class="form-label must">聯絡人Email</label>
+                            <input type="text" class="form-control" id="contactPersonEmail" ng-model="editRow.SHOP_MAIL" name="contactPersonEmail" />
+                        </div>
+                        <div class="col mb-3">
+
+                            <input class="form-check-input " type="checkbox" value="'1'" id="PRICE_DISPLAY" name="PRICE_DISPLAY" ng-model="editRow.PRICE_DISPLAY" ng-false-value="'0'" ng-true-value="'1'" />
+                            <label class="form-check-label" for="PRICE_DISPLAY">
+                                是否隱藏價格
+                            </label>
+
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label must">分店地址</label>
+                        <div class="row row-cols-1 row-cols-md-2">
+                            <div class="col">
+                                <div class="row">
+                                    <div class="col mb-3">
+                                        <select name="SHOP_CITY" id="SHOP_CITY" class="form-select" ng-model="editRow.SHOP_CITY" ng-required="true" ng-options="m.DESC as m.DESC for m in CITY">
+                                            <option selected>請選擇縣市</option>
+                                        </select>
+                                    </div>
+                                    <div class="col mb-3">
+                                        <select name="SHOP_COUNTRY" id="SHOP_COUNTRY" class="form-select" ng-model="editRow.SHOP_COUNTRY" ng-required="true" ng-options="m.DESC  as m.DESC  for m in COUNTRY  | filter:{CITY_ID:CITY1()}">
+                                            <option selected>請選擇地區</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <input type="text" class="form-control" placeholder="請輸入您的地址" id="SHOP_ADDR" ng-model="editRow.SHOP_ADDR" name="SHOP_ADDR" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label must">送貨地址</label>
+                        <div class="row row-cols-1 row-cols-md-2">
+                            <div class="col">
+                                <div class="row">
+                                    <div class="col mb-3">
+                                        <select name="SHIP_CITY" id="SHIP_CITY" class="form-select" ng-model="editRow.SHIP_CITY" ng-required="true" ng-options="m.DESC as m.DESC for m in CITY">
+                                            <option selected>請選擇縣市</option>
+                                        </select>
+                                    </div>
+                                    <div class="col mb-3">
+                                        <select name="SHIP_COUNTRY" id="SHIP_COUNTRY" class="form-select" ng-model="editRow.SHIP_COUNTRY" ng-required="true" ng-options="m.DESC  as m.DESC  for m in COUNTRY  | filter:{CITY_ID:CITY2()}">
+                                            <option selected>請選擇地區</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <input type="text" class="form-control" placeholder="請輸入您的地址" id="SHIP_ADDR" ng-model="editRow.SHIP_ADDR" name="SHIP_ADDR" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row row-cols-1 row-cols-md-2">
+                        <div class="col mb-3">
+                            <label for="account" class="form-label must">分店帳號設定</label>
+                            <input type="text" class="form-control" id="account" ng-model="editRow.PASS_NO" name="account">
+                        </div>
+                        <div class="col mb-3">
+                            <label for="password" class="form-label must">分店密碼設定</label>
+                            <input type="password" class="form-control" id="password" ng-model="editRow.PASS_WD" name="password" placeholder="請設定6-15位英數字混和密碼" pattern="(?=.*\d)(?=.*[a-zA-z]).{8,15}" oninput="setCustomValidity('');" oninvalid="setCustomValidity('密碼之長度至少8位(含)以上、英、數字混合且至少大小寫英文各一碼！');">
+                        </div>
+                    </div>
+                    <input type="button" class="btn w-100 fw-bold bgc_yellow " value="上傳" ng-click="UploadOtherShop()" ng-if="1==2">
+
+                    <input type="submit" class="btn w-100 fw-bold bgc_yellow " value="新增" ng-click="AddOtherShop()" ng-if="!SHOP_ID">
+                    <input type="submit" class="btn w-100 fw-bold bgc_yellow " value="修改" ng-click="EditShop()" ng-if="SHOP_ID">
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    @section Scripts {
+    <script type="text/javascript">
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                $scope.progNo = 'Member';
+                //程式代碼
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.loading = false;
+                $scope.editRow = new Object();
+                $scope.CITY = new Object();
+                $scope.COUNTRY = new Object();
+                $scope.PRODUCT_GROUP_LIST = [];
+                $scope.SHIP_METHOD = [];
+                $scope.PAYMENT_METHOD = [];
+                let url = new URLSearchParams(window.location.search);
+
+                $scope.SHOP_ID = url.get('SHOP_ID') != null ? url.get('SHOP_ID') : "";
+                console.log('shop_id', $scope.SHOP_ID);
+                $(function() {
+                    //$scope.getSHOPList();
+                    //$scope.getData();
+                    $scope.getADDRList();
+                    $scope.GetList();
+                    if ($scope.SHOP_ID != "") {
+                        $scope.GetShop();
+                    }
+                });
+                //縣市下拉找尋
+                $scope.getADDRList = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "getADDR";     //指定那一個查詢
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                $scope.CITY = a_data.dt1;
+                                $scope.COUNTRY = a_data.dt2;
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+                //地區連動找尋
+                $scope.CITY1 = function() {
+
+                    var id = "A";
+                    if ($scope.CITY.length > 0) {
+                        //debugger;
+                        if ($scope.editRow.SHOP_CITY != null) {
+                            id = $scope.CITY.filter(word => word.DESC == $scope.editRow.SHOP_CITY)[0].KEY;
+                        }
+
+                    }
+                    return id;
+                }
+                $scope.CITY2 = function() {
+
+                    var id = "A";
+                    if ($scope.CITY.length > 0) {
+                        //debugger;
+                        if ($scope.editRow.SHIP_CITY != null) {
+                            id = $scope.CITY.filter(word => word.DESC == $scope.editRow.SHIP_CITY)[0].KEY;
+                        }
+
+                    }
+                    return id;
+                }
+
+                $scope.UploadOtherShop = () => {
+                    var delta = newDeltaQuOther();
+                    delta.name = "UploadOtherShop";
+                    delta.oldRow.data = $scope.SHOP_ID;
+                    myServer.QuOther({ controller: $scope.progApi }, delta,
+                        //success
+                        (res) => {
+                            if (res.Result == "true") {
+                                swal({
+                                    type: 'success',
+                                    title: '分店新增成功！',
+                                    timer: 3000
+                                })
+                                setTimeout(() => { location.href = '/SHOP/Member/userBranch'; }, 3000);
+                                $scope.loading = false;
+                            }
+                            else {
+                                swal({
+                                    type: 'error',
+                                    title: '新增失敗！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                $scope.loading = false;
+                            }
+                        }
+                    )
+                }
+
+                $scope.AddOtherShop = () => {
+                    console.log('modal', $scope.editRow);
+                    if (isEmpty($scope.editRow.STATUS)) {
+                        //window.alert("請輸入分店狀態");
+                        setFocusByName("status");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_BRANCH)) {
+                        //window.alert("請輸入分店名稱");
+                        setFocusByName("branchName");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_NAME)) {
+                        //window.alert("請輸入分店名稱");
+                        setFocusByName("shopName");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.CORP_STATUS) || $scope.editRow.CORP_STATUS == 0) {
+                        //window.alert("請輸入發票資訊");
+                        $scope.editRow.CORP_STATUS = 0;
+                        if (isEmpty($scope.editRow.SHOP_CORP_NO)) {
+                            setFocusByName("invoiceHeader")
+                            return;
+                        }
+                        if (isEmpty($scope.editRow.SHOP_BUYER_NA)) {
+                            setFocusByName("uniformNumbers")
+                            return;
+                        }
+                    }
+                    if (isEmpty($scope.editRow.SHOP_PRINCIPAL)) {
+                        //window.alert("請輸入負責人");
+                        setFocusByName("responsiblePerson");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_PRINCIPAL_TEL)) {
+                        //window.alert("請輸入公司電話");
+                        setFocusByName("companyPhone");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_CONTACT)) {
+                        //window.alert("請輸入聯絡人");
+                        setFocusByName("contactPerson");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_CONTACT_TEL)) {
+                        //window.alert("請輸入聯絡人電話");
+                        setFocusByName("contactPersonPhone");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_MAIL)) {
+                        //window.alert("請輸入聯絡人Email");
+                        setFocusByName("contactPersonEmail");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_CITY)) {
+                        //window.alert("請輸入送貨地址-縣市");
+                        setFocusByName("SHOP_CITY");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_COUNTRY)) {
+                        //window.alert("請輸入送貨地址-區域");
+                        setFocusByName("SHOP_COUNTRY");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_ADDR)) {
+                        //window.alert("請輸入送貨地址-詳細地址");
+                        setFocusByName("SHOP_ADDR");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.PASS_NO)) {
+                        //window.alert("請輸入帳號");
+                        setFocusByName("account");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.PASS_WD)) {
+                        //window.alert("請輸入密碼");
+                        setFocusByName("password");
+                        return;
+                    }
+
+                    //if (isEmpty($scope.editRow.GROUP_STATUS) || $scope.editRow.GROUP_STATUS == 0) {
+                    //    //window.alert("請輸入密碼");
+                    //    $scope.editRow.GROUP_STATUS = 0
+                    //    if (isEmpty($scope.editRow.PRODUCT_GROUP_ID)) {
+                    //        //window.alert("請輸入商品群組");
+                    //        setFocusByName("PRODUCT_GROUP");
+                    //        return;
+                    //    }
+                    //    if (isEmpty($scope.editRow.DELIVERY_TYPE_ID)) {
+                    //        //window.alert("請輸入配送方式");
+                    //        setFocusByName("DELIVERY_TYPE");
+                    //        return;
+                    //    }
+                    //    if (isEmpty($scope.editRow.PAYMENT_METHOD)) {
+                    //        //window.alert("請輸入付款方式");
+                    //        setFocusByName("PAYMENT_METHOD");
+                    //        return;
+                    //    }
+                    //}
+                    $scope.editRow.GROUP_STATUS = 1;
+                    //console.log('crop_status',$scope.editRow.Crop_Status)
+                    var delta = newDeltaQuOther();
+                    delta.name = "AddOtherShop";
+                    delta.oldRow.data = $scope.editRow;
+                    myServer.QuOther({ controller: $scope.progApi }, delta,
+                        //success
+                        (res) => {
+                            if (res.Result == "true") {
+                                swal({
+                                    type: 'success',
+                                    title: '分店新增成功！',
+                                    timer: 3000
+                                })
+                                setTimeout(() => { location.href = '/SHOP/Member/userBranch'; }, 3000);
+                                $scope.loading = false;
+                            }
+                            else {
+                                swal({
+                                    type: 'error',
+                                    title: '新增失敗！' + res.Msg,
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                $scope.loading = false;
+                            }
+                        }
+                    )
+                }
+
+                $scope.EditShop = () => {
+                    if (isEmpty($scope.editRow.STATUS)) {
+                        //window.alert("請輸入分店狀態");
+                        setFocusByName("status");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_BRANCH)) {
+                        //window.alert("請輸入分店名稱");
+                        setFocusByName("branchName");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_NAME)) {
+                        //window.alert("請輸入分店名稱");
+                        setFocusByName("shopName");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.CORP_STATUS) || $scope.editRow.CORP_STATUS == 0) {
+                        //window.alert("請輸入發票資訊");
+                        $scope.editRow.CORP_STATUS = 0;
+                        if (isEmpty($scope.editRow.SHOP_CORP_NO)) {
+                            setFocusByName("invoiceHeader")
+                            return;
+                        }
+                        if (isEmpty($scope.editRow.SHOP_BUYER_NA)) {
+                            setFocusByName("uniformNumbers")
+                            return;
+                        }
+                    }
+                    if (isEmpty($scope.editRow.SHOP_PRINCIPAL)) {
+                        //window.alert("請輸入負責人");
+                        setFocusByName("responsiblePerson");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_PRINCIPAL_TEL)) {
+                        //window.alert("請輸入公司電話");
+                        setFocusByName("companyPhone");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_CONTACT)) {
+                        //window.alert("請輸入聯絡人");
+                        setFocusByName("contactPerson");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_CONTACT_TEL)) {
+                        //window.alert("請輸入聯絡人電話");
+                        setFocusByName("contactPersonPhone");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_MAIL)) {
+                        //window.alert("請輸入聯絡人Email");
+                        setFocusByName("contactPersonEmail");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_CITY)) {
+                        //window.alert("請輸入送貨地址-縣市");
+                        setFocusByName("SHOP_CITY");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_COUNTRY)) {
+                        //window.alert("請輸入送貨地址-區域");
+                        setFocusByName("SHOP_COUNTRY");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.SHOP_ADDR)) {
+                        //window.alert("請輸入送貨地址-詳細地址");
+                        setFocusByName("SHOP_ADDR");
+                        return;
+                    }
+                    if (isEmpty($scope.editRow.PASS_NO)) {
+                        //window.alert("請輸入帳號");
+                        setFocusByName("account");
+                        return;
+                    }
+
+                    //if (!isEmpty($scope.editRow.PASS_WD)) {
+                    //   swal({
+                    //        position: 'top',
+                    //        type: 'warning',
+                    //        title: '提醒',
+                    //        text: '密碼將要進行變更，是否繼續儲存',
+                    //        showConfirmButton: true,
+                    //        confirmButtonText: '是',
+                    //        showCancelButton: true,
+                    //        cancelButtonText: '否',
+                    //        heightAuto: false
+                    //    }).then((result) => {
+
+                    //    })
+                    //}
+
+                    //if (isEmpty($scope.editRow.PASS_WD)) {
+                    //    //window.alert("請輸入密碼");
+                    //    setFocusByName("password");
+                    //    return;
+                    //}
+                    //if (isEmpty($scope.editRow.GROUP_STATUS) || $scope.editRow.GROUP_STATUS == 0) {
+                    //    $scope.editRow.GROUP_STATUS = 0
+                    //    if (isEmpty($scope.editRow.PRODUCT_GROUP_ID)) {
+                    //        //window.alert("請輸入商品群組");
+                    //        setFocusByName("PRODUCT_GROUP");
+                    //        return;
+                    //    }
+                    //    if (isEmpty($scope.editRow.DELIVERY_TYPE_ID)) {
+                    //        //window.alert("請輸入配送方式");
+                    //        setFocusByName("DELIVERY_TYPE");
+                    //        return;
+                    //    }
+                    //    if (isEmpty($scope.editRow.PAYMENT_METHOD)) {
+                    //        //window.alert("請輸入付款方式");
+                    //        setFocusByName("PAYMENT_METHOD");
+                    //        return;
+                    //    }
+                    //}
+                    $scope.editRow.GROUP_STATUS = 1;
+                    var delta = newDeltaQuOther();
+                    delta.name = "EditShop";
+                    delta.oldRow.data = $scope.editRow;
+                    delta.oldRow.SHOP_ID = $scope.SHOP_ID;
+                    myServer.QuOther({ controller: $scope.progApi }, delta,
+                        //success
+                        (res) => {
+                            if (res.Result == "true") {
+                                swal({
+                                    type: 'success',
+                                    title: '分店修改成功！',
+                                    timer: 3000
+                                })
+                                setTimeout(() => { location.href = '/SHOP/Member/userBranch'; }, 3000);
+                                //$scope.loading = false;
+                            }
+                            else {
+                                swal({
+                                    type: 'error',
+                                    title: '修改失敗！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                $scope.loading = false;
+                            }
+                        }
+                    )
+                }
+
+                $scope.GetShop = () => {
+                    var delta = newDeltaQuOther();
+                    delta.name = "GetShop";
+                    delta.oldRow.SHOP_ID = $scope.SHOP_ID;
+                    myServer.QuOther({ controller: $scope.progApi }, delta,
+                        //success
+                        (res) => {
+                            if (res.Result == "true") {
+                                $scope.editRow = res.dt1[0];
+                                console.log('row', $scope.editRow)
+                            }
+                        }
+                    )
+                }
+
+                $scope.GetList = () => {
+                    //取得商品群組列表
+                    var delta1 = newDeltaQuOther();
+                    delta1.name = "GetProductGroup";
+                    //delta1.oldRow.SHOP_ID = $scope.SHOP_ID;
+                    myServer.QuOther({ controller: $scope.progApi }, delta1,
+                        //success
+                        (res) => {
+                            if (res.Result == "true") {
+                                $scope.PRODUCT_GROUP_LIST = res.dt1;
+                                console.log('PRODUCT_GROUP_LIST', $scope.PRODUCT_GROUP_LIST)
+                            }
+                        }
+                    )
+                    //取得配送方法列表
+                    var delta2 = newDeltaQuOther();
+                    delta2.name = "GetShipMethod";
+                    //delta1.oldRow.SHOP_ID = $scope.SHOP_ID;
+                    myServer.QuOther({ controller: $scope.progApi }, delta2,
+                        //success
+                        (res) => {
+                            if (res.Result == "true") {
+                                $scope.SHIP_METHOD = res.dt1;
+                                console.log('SHIP_METHOD', $scope.SHIP_METHOD)
+                            }
+                        }
+                    )
+                    //取得付款方式列表
+                    var delta3 = newDeltaQuOther();
+                    delta3.name = "GetPaymentMethod";
+                    //delta1.oldRow.SHOP_ID = $scope.SHOP_ID;
+                    myServer.QuOther({ controller: $scope.progApi }, delta3,
+                        //success
+                        (res) => {
+                            if (res.Result == "true") {
+                                $scope.PAYMENT_METHOD = res.dt1;
+                                console.log('PAYMENT_METHOD', $scope.PAYMENT_METHOD)
+                            }
+                        }
+                    )
+                }
+            }]);
+    </script>
+}

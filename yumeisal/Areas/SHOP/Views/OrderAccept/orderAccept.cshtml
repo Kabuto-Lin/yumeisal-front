@@ -1,0 +1,394 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/orderAccept.css" rel="stylesheet">
+}
+
+    <div>
+        <!-- banner -->
+        <div>
+            <div class="container">
+                <div class="d-flex flex-row py-3">
+                    <button class="d-flex flex-row btn bgc_green text-white ms-3" data-bs-toggle="modal" data-bs-target="#AcceptSearch">
+                        <div><i class="fas fa-search"></i></div>
+                        <div class="ms-2">查詢</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 訂單列表 -->
+        <div>
+            <!-- 一筆訂單 -->
+            <div class="container bg-white px-3 mb-2" ng-repeat="item in OrderList" ng-show="OrderList.length > 0">
+                <!-- 訂單資訊 -->
+                <div class="fw-bold border-bottom py-3">
+                    <div class="mb-1">下單日期：{{item.ORDER_DATE}}</div>
+                    <div class="mb-1">訂單編號：{{item.ORDER_NO}}</div>
+                    <div class="mb-1">訂單狀態：<span class="text-info">{{item.ORDER_STATUS}}</span></div>
+                    <div class="mb-1">訂單店家：{{item.SHOP_NAME}}</div>
+                    <div class="d-flex">
+                        <span>物流編號：</span>
+                        <div>
+                            <div class="mb-1" ng-repeat="track in TRACK_NOL(item.TRACK_NO)">
+                                <span ng-show="(hideTrack[$parent.$index].index == item.ORDER_ID && hideTrack[$parent.$index].status) || $index < 1" id="{{'trackNo' + item.ORDER_ID + $index}}">{{track}}</span>
+                                <a ng-show="(hideTrack[$parent.$index].index == item.ORDER_ID && hideTrack[$parent.$index].status) || $index < 1" href="javascript:;" class="ms-1 copy" ng-click="copyText('trackNo' + item.ORDER_ID + $index)">複製</a>
+                                <a href="javascript:;" class="ms-1 copy" ng-show="$index < 1 && hideTrack[$parent.$index].status==false && track.length > 1 " ng-click="show(item.ORDER_ID)">更多</a>
+                                <a href="javascript:;" class="ms-1 copy" ng-show="$index < 1 && hideTrack[$parent.$index].status==true && track.length > 1 " ng-click="hide(item.ORDER_ID)">收回</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-1">物流查詢：<a href="https://www.t-cat.com.tw/inquire/trace.aspx" target="_blank">黑貓連結</a></div>
+                </div>
+                <!-- 單項商品資訊 -->
+                <div class="border-bottom py-3">
+                    <div class="row mx-0">
+                        <!-- 左 -->
+                        <div class="col-3 col-xl-2 px-0">
+                            <div class="rounded pb_100">
+                                <!-- 圖片放置 -->
+                                <img src="~/images/FREONTEND/pic.jpg" />
+                                <img ng-if="OrderProductList[$index].PRODUCT_IMG != ''" src="/images/PLAED05/{{OrderProductList[$index].PRODUCT_ID}}/{{OrderProductList[$index].PRODUCT_IMG}}" />
+                            </div>
+                        </div>
+                        <!-- 右 -->
+                        <div class=" col-9 col-xl-10 pe-0">
+                            <!-- 上 -->
+                            <div class="row g-0 ">
+                                <div class="col-10">
+                                    <div class="fw-bold fm">{{OrderProductList[$index].PRODUCT_NAME}}</div>
+                                    @*<div class="fs">商品代碼：{{OrderProductList[$index].PRODUCT_NO}}</div>*@
+                                    <div class="fs">{{OrderProductList[$index].SPEC}}/{{OrderProductList[$index].UNIT}}</div>
+                                </div>
+                                <div class="col-2 d-flex align-self-end justify-content-end fw-bold fm" ng-show="PRICE_DISPLAY == '0'">
+                                    ${{OrderProductList[$index].PRICE}}
+                                </div>
+                            </div>
+                            <!-- 下 -->
+                            <div class="row g-0">
+                                <div class="col">
+                                    <a href="~/SHOP/OrderAccept/accept?ordeR_ID={{item.ORDER_ID}}" class="btn text-black fw-bold fs bgc_drak_gray">檢視其他商品</a>
+                                </div>
+                                <div class="col d-flex align-self-end justify-content-end fw-bold fm" ng-if="OrderProductList[$index].QTY_NEW == null">
+                                    x{{OrderProductList[$index].QTY}}
+                                </div>
+                                <div class="col-2 d-flex align-self-end justify-content-end fw-bold fm" ng-if="OrderProductList[$index].QTY_NEW != null">
+                                    <s ng-if="OrderProductList[$index].QTY_NEW!=OrderProductList[$index].QTY">x{{OrderProductList[$index].QTY}}</s>
+                                    <span ng-if="OrderProductList[$index].QTY_NEW==OrderProductList[$index].QTY">x{{OrderProductList[$index].QTY}}</span>
+                                    <span class="text-danger" ng-if="OrderProductList[$index].QTY_NEW!==OrderProductList[$index].QTY">x{{OrderProductList[$index].QTY_NEW}}</span>
+                                </div>
+                                @*                                <div class="col d-flex align-self-end justify-content-end fw-bold fm">
+                            x{{OrderProductList[$index].QTY_NEW}}
+                            </div>*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 總額 -->
+                <div class="border-bottom py-2">
+                    <div class="d-flex flex-row justify-content-between mx-0">
+                        <div class="px-0">{{OrderTotal[$index].TOTAL}}個產品</div>
+                        <div class="pe-0 fw-bold " ng-show="PRICE_DISPLAY == '0'">訂單金額：<span class="text-danger">${{OrderTotal[$index].AMT}}</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="container bg-white px-3 mb-2" ng-show="OrderList.length == 0">
+                <div class="fw-bold border-bottom py-3">
+                    無資料
+                </div>
+            </div>
+        </div>
+        <!-- Modal -->
+        <div class="modal fade" id="AcceptSearch" tabindex="-1" aria-labelledby="AcceptSearchLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title fw-bold" id="AcceptSearchLabel">查詢</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="container-fluid">
+                            <form action="">
+                                <div class="row row-cols-1">
+                                    <div class="col mb-3" ng-show="SHOP_KIND == '02' && SHOP_TYPE == '01'">
+                                        <label for="branchSearch" class="form-label">分店查詢</label>
+                                        <select id="branchSearch" class="form-select py-2" ng-options="m.KEY as m.DESC for m in SHOP_LIST" name="SHOP_ID" ng-model="TSHOP_ID">
+                                            <option selected value="0">全部</option>
+                                        </select>
+                                    </div>
+                                    <div class="col mb-3">
+                                        <label for="orderStatus" class="form-label">訂單狀態</label>
+                                        <select id="inputState" class="form-control" ng-model="Order_Status_Q" ng-options="K.KEY as K.DESC for K in Order_Status_List">
+                                            <option selected value="">全部</option>
+                                        </select>
+                                    </div>
+                                    <div class="col mb-3">
+                                        <label for="" class="form-label">訂單日期區間</label>
+                                        <div class="d-flex" id="searchDate">
+                                            <input type="date" class="form-control" id="end" aria-describedby="" ng-model="searchDate_B">
+                                            <div class="my-auto">&nbsp;~&nbsp;</div>
+                                            <input type="date" class="form-control" id="end" aria-describedby="" ng-model="searchDate_E">
+
+                                        </div>
+                                    </div>
+                                    @*<div class="col mb-3">
+                                <label for="searchDate"></label>
+                                </div>*@
+                                    @* <div class="col mb-3">
+                                <label for="lodisticsLink" class="form-label">物流查詢連結</label>
+                                <input type="text" class="form-control" id="lodisticsLink" placeholder="https://www...">
+                                </div>*@
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <input type="submit" value="查詢" class="btn fw-bold w-100 btn-main fm" ng-click="GetOrder()">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+    <link href="/lib/jquery/css/jquery-ui-1.10.4.Datepicker.css" rel="stylesheet" />
+    <link href="/lib/jquery/css/jquery-ui-timepicker-addon.css" rel="stylesheet" />
+    <script type="text/javascript">
+
+
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                //程式代碼
+                $scope.progNo = 'OrderAccept';
+                //程式代碼
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.loading = false;
+                //$scope.OrderList = @Html.Raw(Json.Serialize(ViewBag.OrderList));
+                $scope.trackList = [];
+                $scope.hideTrack = [];
+                $scope.OrderProductList = [];
+                $scope.OrderTotal = [];
+                $scope.searchDate_B = new Date(); //"@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")";
+                $scope.searchDate_B.setDate($scope.searchDate_B.getDate() - 7);
+                $scope.searchDate_E = new Date(); // "@DateTime.Now.ToString("yyyy-MM-dd")";
+
+                $scope.SHOP_KIND = '@ViewBag.SHOP_KIND';
+                $scope.SHOP_TYPE = '@ViewBag.SHOP_TYPE';
+                $scope.PRICE_DISPLAY = '0';
+                if ('@ViewBag.PRICE_DISPLAY' != '') {
+                    $scope.PRICE_DISPLAY = '@ViewBag.PRICE_DISPLAY';
+                }
+                $(function() {
+                    //datepickerIni();
+                    $scope.TSHOP_ID = '0';
+                    $scope.GetOPData(); //取得狀態的搜尋值
+                    $scope.GetOrder();
+                    $scope.GetShopList();
+                });
+                //搜尋
+                $scope.GetOPData = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetOPData";     //指定那一個查詢
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.Order_Status_List = a_data.dt1;
+                                }
+
+
+                            }
+                        }
+                    );
+                };
+
+                $scope.GetShopList = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetSHOPList";     //指定那一個查詢
+                    $scope.loading = true;
+                    //開始從Server刷新下拉資料
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                $scope.SHOP_LIST = a_data.dt1;
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+
+                $scope.GetOrder = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetOrder";     //指定那一個查詢
+                    l_delta.oldRow.STATUS = $scope.Order_Status_Q ?? "";
+                    l_delta.oldRow.Date_B = $scope.searchDate_B;
+                    l_delta.oldRow.Date_E = $scope.searchDate_E;
+                    l_delta.oldRow.SHOP_ID = $scope.TSHOP_ID;
+                    $scope.trackList = [];
+                    $scope.hideTrack = [];
+                    $scope.OrderProductList = [];
+                    $scope.OrderTotal = [];
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    //debugger;
+                                    $scope.OrderList = a_data.dt1;
+                                    console.log('list', $scope.OrderList)
+                                    $scope.OrderList.map((item, index) => {
+                                        if (item.TRACK_NO != null) {
+                                            var trackNo = item.TRACK_NO.split('、'); // /[、],/
+                                            if (trackNo.length > 0) {
+                                                $scope.trackList.push(trackNo);
+                                                $scope.hideTrack.push({ index: item.ORDER_ID, status: false });
+                                            }
+                                        } else {
+                                            $scope.trackList.push([]);
+                                            $scope.hideTrack.push({ index: item.ordeR_ID, status: false });
+                                        }
+                                    });
+                                    //console.log('track',$scope.trackList)
+                                    $scope.OrderList.map((item, index) => {
+                                        var l_delta = newDeltaQuOther();
+                                        l_delta.name = "GetProduct";
+                                        l_delta.oldRow.ORDER_ID = item.ORDER_ID;
+                                        myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                                            //success
+                                            function(a_data) {
+                                                $scope.loading = false;
+                                                var l_OK = a_data.OK;
+                                                if (a_data.Result == "true") {
+                                                    if (a_data.data.length > 0) {
+                                                        console.log('index', index);
+                                                        $scope.OrderProductList[index] = a_data.data[0]
+                                                    }
+                                                }
+                                            }
+                                        );
+                                        console.log('track', $scope.OrderProductList)
+                                        var l_delta2 = newDeltaQuOther();
+                                        l_delta2.name = "GetTotalProduct";
+                                        l_delta2.oldRow.ORDER_ID = item.ORDER_ID;
+                                        myServer.QuOther({ controller: $scope.progApi }, l_delta2,
+                                            //success
+                                            function(a_data) {
+                                                $scope.loading = false;
+                                                var l_OK = a_data.OK;
+                                                if (a_data.Result == "true") {
+                                                    if (a_data.data.length > 0) {
+                                                        $scope.OrderTotal[index] = a_data.data[0]
+                                                    }
+                                                }
+                                            }
+                                        );
+                                    });
+                                } else {
+                                    $scope.OrderList = [];
+                                }
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                    $(".btn-close").click();
+                };
+
+                $scope.TRACK_NOL = function(track) {
+                    return track.split(',');
+                }
+
+                //$scope.OrderList.map((item,index)=>{
+                //    if (item.tracK_NO != null) {
+                //        var trackNo = item.tracK_NO.split(','); // /[、],/
+                //        if(trackNo.length > 0){
+                //            $scope.trackList.push(trackNo);
+                //            $scope.hideTrack.push({index:item.ordeR_ID,status:false})
+                //        }
+                //    }else{
+                //         $scope.trackList.push([]);
+                //         $scope.hideTrack.push({index:item.ordeR_ID,status:false})
+                //    }
+                //})
+                //開關、複製 物流編號
+
+                $scope.show = (id) => {
+                    $scope.hideTrack.map(item => {
+                        if (item.index == id) item.status = true
+                    })
+                }
+                $scope.hide = (id) => {
+                    $scope.hideTrack.map(item => {
+                        if (item.index == id) item.status = false
+                    })
+                }
+                $scope.copyText = (id) => {
+                    var text = document.getElementById(`${id}`).innerText;
+                    navigator.clipboard.writeText(text);
+                }
+
+
+            }
+
+        ]);
+
+    </script>
+}

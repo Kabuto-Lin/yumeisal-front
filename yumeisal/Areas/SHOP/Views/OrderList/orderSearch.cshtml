@@ -1,0 +1,254 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/orderList.css" rel="stylesheet">
+}
+
+<div class="p_cart">
+    <!-- banner -->
+    <div class="container d-flex flex-row align-items-center alert alert-warning" role="alert">
+        <div><i class="fas fa-info-circle"></i></div>
+        <div class="ms-2 fw-bold text-black">訂單狀態：訂單未確認</div>
+    </div>
+    <!-- 相關資訊 -->
+    <div class="container bg-white">
+        <div>
+            <!-- 標題 -->
+            <h5 class="fw-bold pt-3">訂單資訊</h5>
+            <!-- 內容 -->
+            <div class="pb-2">
+                <div class="row pb-1">
+                    <div class="col-4 col-md-3 col-lg-2">下單日期</div>
+                    <div class="col-8 col-md-9 col-lg-10">2022-06-29</div>
+                </div>
+                <div class="row pb-1">
+                    <div class="col-4 col-md-3 col-lg-2">配送方式</div>
+                    <div class="col-8 col-md-9 col-lg-10">黑貓</div>
+                </div>
+                <div class="row pb-1">
+                    <div class="col-4 col-md-3 col-lg-2">預計出貨日</div>
+                    <div class="col-8 col-md-9 col-lg-10">2022-06-30</div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <!-- 標題 -->
+            <h5 class="fw-bold pt-3 border-top">發票資訊</h5>
+            <!-- 內容 -->
+            <div class="pb-2">
+                <div class="row pb-1">
+                    <div class="col-4 col-md-3 col-lg-2">發票抬頭</div>
+                    <div class="col-8 col-md-9 col-lg-10">國興資訊股份有限公司</div>
+                </div>
+                <div class="row pb-1">
+                    <div class="col-4 col-md-3 col-lg-2">統一編號</div>
+                    <div class="col-8 col-md-9 col-lg-10">52875138</div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <!-- 標題 -->
+            <h5 class="fw-bold pt-3 border-top">收件人</h5>
+            <!-- 內容 -->
+            <div class="pb-2">
+                <div class="row pb-1">
+                    <div class="col-4 col-md-3 col-lg-2">聯絡人</div>
+                    <div class="col-8 col-md-9 col-lg-10">王俊凱</div>
+                </div>
+                <div class="row pb-1">
+                    <div class="col-4 col-md-3 col-lg-2">聯絡電話</div>
+                    <div class="col-8 col-md-9 col-lg-10">04-22633968#366</div>
+                </div>
+                <div class="row pb-1">
+                    <div class="col-4 col-md-3 col-lg-2">配送地址</div>
+                    <div class="col-8 col-md-9 col-lg-10">402台中市南區復興路一段271號B1</div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <!-- 標題 -->
+            <h5 class="fw-bold pt-3 border-top">備註資訊</h5>
+            <!-- 內容 -->
+            <div class="pb-2 text-break">
+                無
+            </div>
+        </div>
+    </div>
+    <!-- collapse -->
+    <div class="container bg-white">
+        <!-- 標題 -->
+        <div class="row mt-3" id="refrigeration_title" data-bs-toggle="collapse" data-bs-target="#refrigeration" aria-expanded="true" aria-controls="refrigeration" onclick="drop(this)">
+            <button class="d-flex dlex-row justify-content-between text-white px-3 py-2 border border-0 bgc_green">
+                <div>您訂購的商品</div>
+                <div><i class="fas fa-caret-down fa-caret-up"></i></div>
+            </button>
+        </div>
+        <!-- 內容 -->
+        <div class="collapse show" id="refrigeration">
+            <!-- 商品清單 -->
+            <div class="row row-cols-1 row-cols-lg-2 row-cols-xl-3">
+                <!-- item -->
+                <div class="col border-bottom py-3">
+                    <div class="row mx-0">
+                        <!-- 左 -->
+                        <div class="col-3 px-0">
+                            <div class="rounded pb_100">
+                                <!-- 圖片放置 -->
+                                <img src="~/images/FREONTEND/pic.jpg" />
+                            </div>
+                        </div>
+                        <!-- 右 -->
+                        <div class=" col-9 pe-0">
+                            <!-- 上 -->
+                            <div class="row g-0 ">
+                                <div class="col-10">
+                                    <div class="fw-bold fm">生鮮白水果玉5KG</div>
+                                    <div class="fs">商品代碼：58101140</div>
+                                </div>
+                                <div class="col-2 d-flex align-self-end justify-content-end fw-bold fm">
+                                    $720
+                                </div>
+                            </div>
+                            <!-- 下 -->
+                            <div class="row g-0">
+                                <div class="col-6">
+                                    <div class="d-flex align-items-end fw-bold product_tag fs h-100">冷藏產品</div>
+                                </div>
+                                <div class="col-6 d-flex align-items-end justify-content-end fw-bold fm">
+                                    x1
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- item -->
+                <div class="col border-bottom py-3">
+                    <div class="row mx-0">
+                        <!-- 左 -->
+                        <div class="col-3 px-0">
+                            <div class="rounded pb_100">
+                                <!-- 圖片放置 -->
+                                <img src="~/images/FREONTEND/pic.jpg" />
+                            </div>
+                        </div>
+                        <!-- 右 -->
+                        <div class=" col-9 pe-0">
+                            <!-- 上 -->
+                            <div class="row g-0 ">
+                                <div class="col-10">
+                                    <div class="fw-bold fm">生鮮白水果玉5KG</div>
+                                    <div class="fs">商品代碼：58101140</div>
+                                </div>
+                                <div class="col-2 d-flex align-self-end justify-content-end fw-bold fm">
+                                    $720
+                                </div>
+                            </div>
+                            <!-- 下 -->
+                            <div class="row g-0">
+                                <div class="col-6">
+                                    <div class="d-flex align-items-end fw-bold product_tag fs h-100">冷藏產品</div>
+                                </div>
+                                <div class="col-6 d-flex align-items-end justify-content-end fw-bold fm">
+                                    x1
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- item -->
+                <div class="col border-bottom py-3">
+                    <div class="row mx-0">
+                        <!-- 左 -->
+                        <div class="col-3 px-0">
+                            <div class="rounded pb_100">
+                                <!-- 圖片放置 -->
+                                <img src="~/images/FREONTEND/pic.jpg" />
+                            </div>
+                        </div>
+                        <!-- 右 -->
+                        <div class=" col-9 pe-0">
+                            <!-- 上 -->
+                            <div class="row g-0 ">
+                                <div class="col-10">
+                                    <div class="fw-bold fm">生鮮白水果玉5KG</div>
+                                    <div class="fs">商品代碼：58101140</div>
+                                </div>
+                                <div class="col-2 d-flex align-self-end justify-content-end fw-bold fm">
+                                    $720
+                                </div>
+                            </div>
+                            <!-- 下 -->
+                            <div class="row g-0">
+                                <div class="col-6">
+                                    <div class="d-flex align-items-end fw-bold product_tag fs h-100">冷藏產品</div>
+                                </div>
+                                <div class="col-6 d-flex align-items-end justify-content-end fw-bold fm">
+                                    x1
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 總結 -->
+    <div class="container bg-white pt-3 pb-2 my-3">
+        <div class="row">
+            <div class="fs ps-3 pb-1">共X份商品</div>
+            <div class="fw-bold px-3">
+                <div class="row pb-1">
+                    <div class="col fw-bold">小計</div>
+                    <div class="col text-end">$450</div>
+                </div>
+                <div class="row pb-1">
+                    <div class="col ">運費</div>
+                    <div class="col text-end">$180</div>
+                </div>
+                <div class="row pb-1">
+                    <div class="col ">總金額</div>
+                    <div class="col text-end text-danger">$600</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 按鈕 -->
+    <div class="position-fixed bg-body cart">
+        <div class="container h-100">
+            <div class="d-flex flex-row align-items-center h-100 ">
+                <div class="col-4 d-flex justify-content-center">
+                    <a href="./orderList" class="text-dark fw-bold">回上頁</a>
+                </div>
+                <button class="col-8 btn bgc_yellow fw-bold">取消訂單</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        drop = (myObj) => {
+            document.getElementById(myObj.id).lastElementChild.lastElementChild.lastElementChild.classList.toggle("fa-caret-up");
+        }
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function ($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function ($scope, $window, myServer) {
+                //程式代碼
+
+                $scope.loading = false;
+
+            }
+
+        ]);
+    </script>
+}

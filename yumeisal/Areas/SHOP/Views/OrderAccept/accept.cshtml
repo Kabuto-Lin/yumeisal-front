@@ -1,0 +1,350 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/orderAccept.css" rel="stylesheet">
+}
+
+    <div class="p_cart">
+        <!-- banner -->
+        <div class="container d-flex flex-row align-items-center alert alert-warning" role="alert" ng-show="Detail_M[0].status == 20 ">
+            <div><i class="fas fa-info-circle"></i></div>
+            <div class="ms-2 fw-bold text-black">訂單狀態：訂單未驗收</div>
+        </div>
+        <div class="container d-flex flex-row align-items-center alert alert-warning" role="alert" ng-show="Detail_M[0].status == 30 ">
+            <div><i class="fas fa-info-circle"></i></div>
+            <div class="ms-2 fw-bold text-black">訂單狀態：訂單已回報</div>
+        </div>
+        <!-- 相關資訊 -->
+        <div class="container bg-white">
+            <div>
+                <!-- 標題 -->
+                <h5 class="fw-bold pt-3">訂單資訊</h5>
+                <!-- 內容 -->
+                <div class="pb-2">
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">下單日期</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{Detail_M[0].ordeR_DATE}}</div>
+                    </div>
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">配送方式</div>
+                        <div class="col-8 col-md-9 col-lg-10">黑貓</div>
+                    </div>
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">預計出貨日</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{Detail_M[0].shiP_DATE}}</div>
+                    </div>
+                    <div class="row">
+                        <span class="col-4 col-md-3 col-lg-2">物流編號：</span>
+                        <div class="col-8 col-md-9 col-lg-10">
+                            <div class="mb-1" ng-repeat="track in trackList[0]">
+                                <span ng-show="(hideTrack[0].index == Detail_M[0].ordeR_ID && hideTrack[0].status) || $index < 1" id="{{'trackNo' + Detail_M[0].ordeR_ID + $index}}">{{track}}</span>
+                                <a ng-show="(hideTrack[0].index == Detail_M[0].ordeR_ID && hideTrack[0].status) || $index < 1" href="javascript:;" class="ms-1 copy" ng-click="copyText('trackNo' + Detail_M[0].ordeR_ID + $index)">複製</a>
+                                <a href="javascript:;" class="ms-1 copy" ng-show="$index < 1 && hideTrack[0].status==false && trackList[0].length > 1 " ng-click="show(Detail_M[0].ordeR_ID)">更多</a>
+                                <a href="javascript:;" class="ms-1 copy" ng-show="$index < 1 && hideTrack[0].status==true && trackList[0].length > 1 " ng-click="hide(Detail_M[0].ordeR_ID)">收回</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <!-- 標題 -->
+                <h5 class="fw-bold pt-3 border-top">發票資訊</h5>
+                <!-- 內容 -->
+                <div class="pb-2">
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">發票抬頭</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{Detail_M[0].buyeR_NAME}}</div>
+                    </div>
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">統一編號</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{Detail_M[0].buyeR_COPR_NO}}</div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <!-- 標題 -->
+                <h5 class="fw-bold pt-3 border-top">收件人</h5>
+                <!-- 內容 -->
+                <div class="pb-2">
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">聯絡人</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{Detail_M[0].receiV_NAME}}</div>
+                    </div>
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">聯絡電話</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{Detail_M[0].receiV_TEL}}</div>
+                    </div>
+                    <div class="row pb-1">
+                        <div class="col-4 col-md-3 col-lg-2">配送地址</div>
+                        <div class="col-8 col-md-9 col-lg-10">{{Detail_M[0].receiV_CITY}}{{Detail_M[0].receiV_COUNTRY}}{{Detail_M[0].receiV_ADDR}}</div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <!-- 標題 -->
+                <h5 class="fw-bold pt-3 border-top">備註資訊</h5>
+                <!-- 內容 -->
+                <div class="pb-2 text-break" ng-show="Detail_M[0].memo == '' ">
+                    無
+                </div>
+                <div class="pb-2 text-break" ng-show="Detail_M[0].memo != '' ">
+                    {{Detail_M[0].memo}}
+                </div>
+            </div>
+
+            @* <div>
+        <!-- 標題 -->
+        <h5 class="fw-bold pt-3 border-top">玉美回覆</h5>
+        <!-- 內容 -->
+        <div class="pb-2 text-break" ng-show="Detail_M[0].rmemo == '' ">
+        無
+        </div>
+        <div class="pb-2 text-break" ng-show="Detail_M[0].rmemo != '' ">
+        {{Detail_M[0].rmemo}}
+        </div>
+        </div>*@
+        </div>
+        <!-- collapse -->
+        <div class="container bg-white">
+            <!-- 標題 -->
+            <div class="row mt-3" id="refrigeration_title" data-bs-toggle="collapse" data-bs-target="#refrigeration" aria-expanded="true" aria-controls="refrigeration" onclick="drop(this)">
+                <button class="d-flex dlex-row justify-content-between text-white px-3 py-2 border border-0 bgc_green">
+                    <div>您訂購的商品</div>
+                    <div><i class="fas fa-caret-down fa-caret-up"></i></div>
+                </button>
+            </div>
+            <!-- 內容 -->
+            <div class="collapse show" id="refrigeration">
+                <!-- 商品清單 -->
+                <div class="row row-cols-1 row-cols-lg-2 row-cols-xl-3">
+                    <!-- item -->
+                    <div class="col border-bottom py-3" ng-repeat="item in Detail_D">
+                        <div class="row mx-0">
+                            <!-- 左 -->
+                            <div class="col-3 px-0">
+                                <div class="rounded pb_100">
+                                    <!-- 圖片放置 -->
+                                    <img src="~/images/FREONTEND/pic.jpg" />
+                                    <img ng-if="item.productT_IMG != ''" src="/images/PLAED05/{{item.producT_ID}}/{{item.producT_IMG}}" />
+                                </div>
+                            </div>
+                            <!-- 右 -->
+                            <div class=" col-9 pe-0">
+                                <!-- 上 -->
+                                <div class="row g-0 ">
+                                    <div class="col-10">
+                                        <div class="fw-bold fm">{{item.producT_NAME}}</div>
+                                        <div class="fs">{{item.spec}}/{{item.unit}}</div>
+                                        @*<div class="fs">商品代碼：{{item.producT_NO}}</div>*@
+                                    </div>
+                                    <div class="col-2 d-flex align-self-end justify-content-end fw-bold fm" ng-show="PRICE_DISPLAY == '0'">
+                                        ${{item.price}}
+                                    </div>
+                                </div>
+                                <!-- 下 -->
+                                <div class="row g-0">
+                                    <div class="col">
+                                        <div class="d-flex align-items-end fw-bold fs h-100 justify-content-between">
+                                            <span class="product_tag">{{item.shiP_TYPE_NA}}產品</span>
+                                            @*<span class="fm">x{{item.qty}}</span>*@
+
+                                            <div class="col-7 d-flex align-items-end justify-content-end fw-bold" ng-if="item.qtY_NEW == null">
+                                                x{{item.qty}} {{item.qtY_NEW}}
+                                            </div>
+                                            <div class="col-7 d-flex align-items-end justify-content-end fw-bold fm" ng-if="item.qtY_NEW != null">
+                                                <s ng-if="item.qtY_NEW!=item.qty">x{{item.qty}}</s>
+                                                <span ng-if="item.qtY_NEW==item.qty">x{{item.qty}}</span>
+                                                <span class="text-danger" ng-if="item.qtY_NEW!=item.qty">x{{item.qtY_NEW}}</span>
+                                            </div>
+                                        </div>
+                                        @*<div class="d-flex align-items-end fw-bold product_tag fs h-100">{{item.shiP_TYPE_NA}}產品</div>*@
+                                        @* <div class="col d-flex align-items-end justify-content-end fw-bold fm">
+
+                                    </div>*@
+                                    </div>
+                                    @* <div class="d-flex flex-row mb-1" style="flex-wrap: wrap;">
+                                <div class="tag fs px-2 me-2 fw-bold mt-1" ng-repeat="item2 in type |  filter:{ PRODUCT_ID: item.producT_ID} | limitTo:3">{{item2.PRODUCT_TYPE_NAME}}</div>
+                                </div>*@
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- 總結 -->
+        <div class="container bg-white pt-3 pb-2 mt-3">
+            <div class="row">
+                <div class="fs ps-3 pb-1">共{{D_length}}份商品</div>
+                <div class="fw-bold px-3"ng-show="PRICE_DISPLAY == '0'">
+                    <div class="row pb-1">
+                        <div class="col fw-bold">小計</div>
+                        <div class="col text-end">${{AMT}}</div>
+                    </div>
+                    <div class="row pb-1">
+                        <div class="col ">運費</div>
+                        <div class="col text-end">${{Detail_M[0].freight}}</div>
+                    </div>
+                    <div class="row pb-1">
+                        <div class="col ">總金額</div>
+                        <div class="col text-end text-danger">${{Detail_M[0].tamt}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 按鈕 -->
+        <div class="position-fixed bg-body cart">
+            <div class="container h-100">
+                @*<div class="d-flex flex-row align-items-center h-100 " ng-show="Detail_M[0].status == 20 ">
+                    <div class="col-2 d-flex justify-content-center">
+                        <a href="~/SHOP/OrderList/orderList" class="text-dark fw-bold">回上頁</a>
+                    </div>
+                    <div class="col-4 d-flex justify-content-center">
+                        <a href="~/SHOP/OrderAccept/orderFeedback/?ORDER_ID={{Detail_M[0].ordeR_ID}}" class="text-dark fw-bold">訂單反饋</a>
+                    </div>
+                    <button class="col-6 btn bgc_yellow fw-bold" ng-click="Accept(Detail_M[0].ordeR_ID)">確定驗收</button>
+                </div>*@
+                <div class="d-flex flex-row align-items-center h-100 ">
+                    <div class="col-12 d-flex justify-content-center">
+                        <a href="~/SHOP/OrderList/orderList" class="text-dark fw-bold">回上頁</a>
+                    </div>
+                    @*<a class="col-6 btn bgc_yellow fw-bold" href="~/SHOP/OrderAccept/orderCompleted?ORDER_ID={{Detail_M[0].ordeR_ID}}">驗收結果</a>*@
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    @section Scripts {
+    <script type="text/javascript">
+        copyText = (id) => {
+            var text = document.getElementById("trackNo1").innerText;
+            navigator.clipboard.writeText(text);
+        }
+        drop = (myObj) => {
+            document.getElementById(myObj.id).lastElementChild.lastElementChild.lastElementChild.classList.toggle("fa-caret-up");
+        }
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                $scope.progNo = 'OrderAccept';
+                //程式代碼
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.loading = false;
+                $scope.Detail_M = @Html.Raw(Json.Serialize(ViewBag.DETAIL_M));
+                $scope.Detail_D = @Html.Raw(Json.Serialize(ViewBag.DETAIL_D));
+                $scope.AMT = @ViewBag.AMT[0].AMT;
+                $scope.D_length = $scope.Detail_D.length;
+                console.log('m', $scope.Detail_M)
+                console.log('d', $scope.Detail_D)
+                $scope.trackList = [];
+                $scope.hideTrack = [];
+                $scope.PRICE_DISPLAY = '0';
+                if ('@ViewBag.PRICE_DISPLAY' != '') {
+                    $scope.PRICE_DISPLAY = '@ViewBag.PRICE_DISPLAY';
+                }
+
+                $(function() {
+                    //localStorage.removeItem("Carts");
+                    $scope.editRow1 = JSON.parse(localStorage.getItem('Carts'));
+                    $scope.showTrack();
+                    $scope.getProductType();
+                });
+
+                //抓取物流編號
+                $scope.showTrack = () => {
+                    $scope.Detail_M.map((item, index) => {
+                        //debugger;
+                        console.log('a', item)
+                        if (item.tracK_NO != null) {
+                            var trackNo = item.tracK_NO.split("、");
+                            if (trackNo.length > 0) {
+                                $scope.trackList.push(trackNo);
+                                $scope.hideTrack.push({ index: item.ordeR_ID, status: false })
+                            }
+                        } else {
+                            $scope.trackList.push([]);
+                            $scope.hideTrack.push({ index: item.ordeR_ID, status: false })
+                        }
+                    })
+                }
+                //顯示物流編號
+                $scope.show = (id) => {
+                    $scope.hideTrack.map(item => {
+                        if (item.index == id) item.status = true
+                    })
+                    //$scope.hide[0].status = true;
+                    console.log('show', $scope.hideTrack)
+                }
+                //隱藏物流編號
+                $scope.hide = (id) => {
+                    $scope.hideTrack.map(item => {
+                        if (item.index == id) item.status = false
+                    })
+                    console.log('hide', $scope.hideTrack)
+                }
+                //複製物流編號
+                $scope.copyText = (id) => {
+                    console.log('id', id)
+                    var text = document.getElementById(`${id}`).innerText;
+                    navigator.clipboard.writeText(text);
+                }
+                //取得商品類型
+                $scope.getProductType = () => {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetProductType";
+                    l_delta.oldRow.SHOP_ID = $scope.Detail_M[0].shoP_ID;
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+                            console.log('a', a_data);
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                $scope.type = a_data.type;
+                            }
+                        }
+                    );
+                }
+
+                //驗收
+                $scope.Accept = (ID) => {
+                    console.log('id', ID)
+                    //href="~/SHOP/OrderAccept/orderCompleted"
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "AcceptOrder";
+                    l_delta.oldRow.ORDER_ID = ID;
+                    l_delta.oldRow.ORDER_M = $scope.Detail_M;
+                    l_delta.oldRow.ORDER_D = $scope.Detail_D;
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+                            console.log('a', a_data);
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                swal("驗收成功", "", "success").then(function() {
+                                    window.location.href = "/SHOP/OrderAccept/orderCompleted?ORDER_ID=" + ID;
+                                });
+                            }
+                        }
+                    );
+                }
+            }
+
+        ]);
+    </script>
+}

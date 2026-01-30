@@ -1,0 +1,246 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/member.css" rel="stylesheet">
+}
+<div>
+    <div class="container">
+        <form method="post">
+            <div class="my-3">
+                <label for="userAccount" class="form-label must">帳號</label>
+                <input type="text" class="form-control" id="userAccount" ng-model="editRow.PASS_NO" ng-disabled="true" />
+            </div>
+            <div class="mb-3 position-relative">
+                <label for="password" class="form-label must">密碼</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="請輸入密碼" ng-model="password" maxlength="15" min="8" pattern="(?=.*\d)(?=.*[a-zA-z]).{8,}" oninput="setCustomValidity('');" oninvalid="setCustomValidity('密碼之長度至少8位(含)以上、英、數字混合且至少大小寫英文各一碼！');" />
+                <img src="/images/eye_open.png" id="eyes1" />
+            </div>
+            <div class="mb-3 position-relative">
+                <label for="passwordCheck" class="form-label must">密碼確認</label>
+                <input type="password" class="form-control" id="passwordCheck" name="passwordCheck" placeholder="請再輸入一次密碼" ng-model="passwordCheck" maxlength="15" min="8" pattern="(?=.*\d)(?=.*[a-zA-z]).{8,}" oninput="setCustomValidity('');" oninvalid="setCustomValidity('密碼之長度至少8位(含)以上、英、數字混合且至少大小寫英文各一碼！');" />
+                <img src="/images/eye_open.png" id="eyes2" />
+            </div>
+            <div class="mb-3">
+                <label for="PASS_NA" class="form-label must">使用者名稱</label>
+                <input type="text" class="form-control" ng-required="true" id="userID" placeholder="abc123" ng-model="editRow.PASS_NA" name="PASS_NA" maxlength="30" />
+            </div>
+            <div class="mb-3">
+                <label for="E_MAIL" class="form-label must">Email</label>
+                <input type="email" class="form-control" ng-required="true" id="E_MAIL" placeholder="abc123@gmail.com" ng-model="editRow.E_MAIL" name="E_MAIL" maxlength="100" />
+            </div>
+            <div>
+                <input class="btn btn-main w-100" type="submit" ng-click="updMember()" value="送出" />
+            </div>
+            
+        </form>
+    </div>
+    </div>
+    @section Scripts {
+    <script type="text/javascript">
+
+        //獲取元素（兩種方式都可以）
+        var password = document.getElementById('password');
+        var imgs = document.getElementById('eyes1');
+        //下面是一個判斷每次點選的效果
+        var flag = 0;
+        imgs.onclick = function() {
+            if (flag == 0) {
+                password.type = 'text';
+                eyes1.src = "/images/eye_close.png";
+                password.classList.add("show_pass");
+                flag = 1;
+            } else {
+                password.type = 'password';
+                eyes1.src = "/images/eye_open.png";
+                password.classList.remove("show_pass");
+                flag = 0;
+            }
+        }
+
+        var passwordCheck = document.getElementById('passwordCheck');
+        var imgsCheck = document.getElementById('eyes2');
+        //下面是一個判斷每次點選的效果
+        var flag = 0;
+        imgsCheck.onclick = function() {
+            if (flag == 0) {
+                passwordCheck.type = 'text';
+                eyes2.src = "/images/eye_close.png";
+                passwordCheck.classList.add("show_pass");
+                flag = 1;
+            } else {
+                passwordCheck.type = 'password';
+                eyes2.src = "/images/eye_open.png";
+                passwordCheck.classList.remove("show_pass");
+                flag = 0;
+            }
+        }
+
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                $scope.progNo = 'Member';
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.password = "";
+                $scope.passwordCheck = "";
+                //程式代碼
+                $scope.editRow = new Object();
+                $scope.loading = false;
+
+                $(function() {
+                    $scope.getMember();
+                    console.log('passwordInit',$scope.password)
+                });
+
+                $scope.getMember = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetMember";     //指定那一個查詢
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                //debugger;
+                                if (a_data.dt1.length > 0) {
+                                    $scope.editRow = a_data.dt1[0];
+                                    console.log('editRow',$scope.editRow.PASS_WD1)
+                                } else {
+                                    $scope.editRow = a_data.dt1;
+                                    $scope.detailRow = new Object();
+                                }
+
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+
+                }
+
+                $scope.updMember = function() {
+                    //this.className = "was-validated";
+                    if (isEmpty($scope.editRow.PASS_NA)) {
+                        setFocusByName("PASS_NA");
+                        return;
+                    }
+
+                    if (isEmpty($scope.editRow.E_MAIL)) {
+                        setFocusByName("E_MAIL");
+                        return;
+                    }
+                    console.log('password',$scope.password)
+                    if (!isEmpty($scope.password) ) {
+                        if (!isEmpty($scope.passwordCheck)) {
+                            console.log('stop check',$scope.passwordCheck)
+                            if ($scope.passwordCheck != $scope.password) {
+                                console.log('stop check')
+                                $scope.error = '密碼跟密碼確認不相同!';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                                return;
+                            }
+                        } else {
+                            console.log('stop check',$scope.passwordCheck)
+                            if($scope.passwordCheck == undefined){
+                                setFocusByName('passwordCheck')
+                                return;
+                            }
+                            $scope.error = '請輸入密碼確認!';
+                            swal($scope.error, '', 'warning').catch(swal.noop);
+                            return;
+
+                        }
+                       
+                    }else{
+                        if($scope.password == undefined){
+                            setFocusByName('password')
+                            return;
+                        }
+                        console.log('password',$scope.password)
+                         $scope.password = "";
+                    }
+                    var obj = new Object;
+                    obj.PASS_WD = $scope.password;
+                    obj.PASS_NA = $scope.editRow.PASS_NA;
+                    obj.E_MAIL = $scope.editRow.E_MAIL;
+                    obj.PASS_SALT = $scope.editRow.PASS_SALT;
+
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "updMember";     //指定那一個查詢
+                    l_delta.oldRow = obj; //參數
+
+                    $scope.loading = true;
+
+                    //開始從Server刷新下拉資料
+                        myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                            //success
+                            function(a_data) {
+
+                                if (a_data.Result == "true") {
+                                    swal({
+                                        position: 'top',
+                                        type: 'success',
+                                        title: '會員資料修改成功！',
+                                        showConfirmButton: false,
+                                        heightAuto: false,
+                                        //timer: 3500
+                                    });
+                                    setTimeout(() => { location.href = '/SHOP/Member/userProtect'; }, 1000);
+                                } else {
+                                    $scope.loading = false;
+                                    $scope.error = '會員資料修改失敗';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            },
+                            //error
+                            function(a_err) {
+                                if (a_err.data.Message) {
+                                    $scope.error = '驗證錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    if (a_err.status == 404) {
+                                        $scope.error = '無法連線訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    } else {
+                                        $scope.error = '連線錯誤訊息';
+                                        swal($scope.error, '', 'warning').catch(swal.noop);
+                                    }
+                                }
+
+                                $scope.loading = false;
+                            }
+                        );
+                };
+
+            }]);
+    </script>
+}

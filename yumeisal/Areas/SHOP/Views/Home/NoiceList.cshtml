@@ -1,0 +1,279 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/news.css" rel="stylesheet">
+}
+
+    <div class="container">
+
+        <div class="row">
+            <div class="col-6 col-sm-4 col-lg-4">
+                <button class="btn btn-theme mb-1  btn-block btnColor" ng-click="Read()">
+                    全部已讀
+                </button>
+            </div>
+        </div>
+        <div class="list-group">
+             <a href="javascript:;" class="list-group-item" ng-repeat="item in couponList" ng-click="ReadCouponOne(item.MESSAGE_NO)" ng-style="showColor(item.CHECKED)" ng-if="couponList.length>0">
+               
+                <div class="d-flex w-100 justify-content-between">
+                     <p class="m-0" ng-show="item.MESSAGE_CONTENT != ''">{{item.MESSAGE_CONTENT}}</p>
+                    <small>訂購日期:{{item.MESSAGE_DATE}}</small>
+                </div>
+              
+            </a>
+            <a href="javascript:;" class="list-group-item" ng-repeat="item in editRow" ng-click="ReadOne(item.ORDER_ID)" ng-style="showColor(item.ISREAD)">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="m-0">
+                                    訂單編號：
+                                    <span style="display:inline;color:#7c9472">{{item.ORDER_NO}}</span>
+                                    @*{{item.ORDER_DATE}}*@
+                                </h5>
+                    <small>訂購日期:{{item.ORDER_DATE}}</small>
+                </div>
+                <div class="row mt-2 d-flex justify-content-center">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <p class="m-0">訂單狀態: {{item.ORDER_STATUS}}</p>
+                                
+                                <p class="m-0 mt-2" ng-show="item.MESSAGE_CONTENT== ''">感謝您的購買！</p>
+                                <p class="m-0 mt-2" ng-show="item.MESSAGE_CONTENT != ''">{{item.MESSAGE_CONTENT}}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+           
+        </div>
+
+        @*@Html.PagedListPager((IPagedList)Model, page => Url.Action("Index", new { page }))*@
+
+        <div class="row g-1 page_list" ng-if="1!= 1">
+            <button class="btn col-2">
+                <i class="fas fa-arrow-circle-left"></i>
+            </button>
+            <div class="col-5 my-auto">
+                <div class="row justify-content-around">
+                    <div class="col-2 page pageNow">1</div>
+                    <div class="col-2 page">2</div>
+                    <div class="col-2 page">3</div>
+                </div>
+            </div>
+            <button class="btn col-2">
+                <i class="fas fa-arrow-circle-right"></i>
+            </button>
+        </div>
+    </div>
+
+    @section Scripts {
+    <script type="text/javascript">
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                //程式代碼
+                $scope.progNo = 'ShopHome';
+                $scope.progApi = 'api' + $scope.progNo;
+
+                $scope.loading = false;
+                $scope.editRow = new Object();
+
+                $(function() {
+                    $scope.GetNoice();
+                    $scope.GetNoticeNum();
+                     $scope.GetNoticeCoupon()
+                });
+
+                $scope.GetNoice = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetNoice";     //指定那一個查詢
+
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+                                    $scope.editRow = a_data.dt1;
+                                }
+                            }
+                        }
+                    );
+                };
+                $scope.GetNoticeCoupon = () =>{
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "NoticeCoupon";     //指定那一個查詢
+
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt2.length > 0) {
+                                    $scope.couponList = a_data.dt2;
+                                    console.log('GetNoticeCoupon',$scope.couponList)
+                                    var num = localStorage.getItem('NoticeNum')
+                                    if(num !=null){
+                                        num = Number(num) + $scope.couponList.length;
+                                        localStorage.setItem('NoticeNum',num)
+                                    }else{
+                                        localStorage.setItem('NoticeNum',$scope.couponList.length)
+                                    }
+                                    $("#noticecount").text(localStorage.getItem('NoticeNum'));
+                                }
+                            }
+                        }
+                    );
+                }
+                $scope.Read = function() {
+                    var l_dqo = newDeltaQuOther();
+                    l_dqo.name = "NoticeRead";     //指定那一個查詢
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_dqo,
+                        function(response) {
+                            if (response.Result == "true") {
+                                swal({
+                                    position: 'top',
+                                    type: 'success',
+                                    title: '全部已讀！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+                                var l_delta = newDeltaQuOther();
+                                l_delta.name = "GetNoticeNum";     //指定那一個查詢
+
+
+                                myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                                    //success
+                                    function(a_data) {
+                                        $scope.loading = false;
+                                        var l_OK = a_data.OK;
+                                        if (a_data.Result == "true") {
+                                            localStorage.setItem('NoticeNum', a_data.dt1);
+                                            $("#noticecount").text(localStorage.getItem('NoticeNum'));
+                                            location.reload();
+                                        }
+                                    }
+                                );
+                                
+
+                            } else {
+                                swal({
+                                    position: 'top',
+                                    type: 'error',
+                                    title: '發生錯誤，請重新嘗試！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+
+                            }
+                            $scope.loading = false;
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+                        });
+                }
+
+                $scope.ReadCouponOne = (MESSAGE_NO) => {
+                    var l_dqo = newDeltaQuOther();
+                    l_dqo.name = "NoticeCouponRead";     //指定那一個查詢
+                    //l_dqo.oldRow.ORDER_ID = ORDER_ID;
+                    l_dqo.oldRow.MESSAGE_NO = MESSAGE_NO
+                    myServer.QuOther({ controller: $scope.progApi }, l_dqo,
+                        function(response) {
+                            if (response.Result == "true") {
+                                setTimeout(window.location.href=`/SHOP/Coupon/couponList`,3000);
+                            } else {
+                                swal({
+                                    position: 'top',
+                                    type: 'error',
+                                    title: response.Msg,
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+
+                            }
+                            $scope.loading = false;
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+                        });
+                }
+                $scope.ReadOne = (ORDER_ID) => {
+                    var l_dqo = newDeltaQuOther();
+                    l_dqo.name = "NoticeReadOne";     //指定那一個查詢
+                    l_dqo.oldRow.ORDER_ID = ORDER_ID;
+                    myServer.QuOther({ controller: $scope.progApi }, l_dqo,
+                        function(response) {
+                            if (response.Result == "true") {
+                                
+                                setTimeout(window.location.href=`/SHOP/OrderList/orderLoading?ORDER_ID=`+ORDER_ID,3000);
+                            
+                            } else {
+                                swal({
+                                    position: 'top',
+                                    type: 'error',
+                                    title: '發生錯誤，請重新嘗試！',
+                                    showConfirmButton: false,
+                                    timer: 3000
+                                })
+
+                            }
+                            $scope.loading = false;
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+                        });
+                }
+                $scope.showColor = (CHECK) => {
+                    if (CHECK == '0' || CHECK == null) {
+                        return { 'background-color':"#e5e5e5"};
+                    }
+                }
+                $scope.GetNoticeNum = () => {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetNoticeNum";     //指定那一個查詢
+
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                var num = localStorage.getItem('NoticeNum')
+                                    if(num !=null){
+                                        num = Number(num) +  a_data.dt1;
+                                        localStorage.setItem('NoticeNum',num)
+                                    }else{
+                                        localStorage.setItem('NoticeNum', a_data.dt1)
+                                    }
+                                localStorage.setItem('NoticeNum', a_data.dt1);
+                                $("#noticecount").text(localStorage.getItem('NoticeNum'));
+                            }
+                        }
+                    );
+                }
+            }]);
+    </script>
+}

@@ -1,0 +1,229 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/member.css" rel="stylesheet">
+}
+    <div>
+        <div class="container">
+
+            <form method="post">
+                <div class="py-3 border-bottom">
+                    <div class="row row-cols-1 row-cols-md-2">
+
+                        <div class="col mb-3">
+                            <label for="shopName" class="form-label ">公司名稱</label>
+                            <input type="text" class="form-control" id="shopName" ng-model="editRow.SHOP_NAME" name="shopName" ng-disabled="true" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 發票資訊 -->
+                <div class="py-3 border-bottom">
+                    <div class="row row-cols-1 row-cols-md-2 d-flex align-items-end my-2">
+                        <div class="col mb-3">
+                            <div class="row align-items-end">
+                                <h4 class="col mb-0 fw-bold success">發票資訊</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row row-cols-1 row-cols-md-2" ng-show="editRow.CORP_STATUS == 0 || editRow.CORP_STATUS == null">
+                        <div class="col mb-3">
+                            <label for="invoiceHeader" class="form-label ">發票抬頭</label>
+                            <input type="text" class="form-control" id="invoiceHeader" ng-model="editRow.SHOP_BUYER_NA" name="invoiceHeader" ng-disabled="true" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="uniformNumbers" class="form-label ">統一編號</label>
+                            <input type="text" class="form-control" id="uniformNumbers" ng-model="editRow.SHOP_CORP_NO" name="uniformNumbers" ng-disabled="true" />
+                        </div>
+                    </div>
+                </div>
+                <!-- 商品群組、配送方法、付款方式-->
+                <!-- 負責人 -->
+                <div class="py-3">
+                    <div class="row row-cols-1 row-cols-md-2">
+                        <div class="col mb-3">
+                            <label for="responsiblePerson" class="form-label ">負責人</label>
+                            <input type="text" class="form-control" id="responsiblePerson" ng-model="editRow.SHOP_PRINCIPAL" name="SHOP_PRINCIPAL" ng-disabled="false" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="companyPhone" class="form-label ">公司電話</label>
+                            <input type="text" class="form-control" id="companyPhone" ng-model="editRow.SHOP_PRINCIPAL_TEL" name="SHOP_PRINCIPAL_TEL" ng-disabled="false" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="contactPerson" class="form-label ">聯絡人</label>
+                            <input type="text" class="form-control" id="contactPerson" ng-model="editRow.SHOP_CONTACT" name="contactPerson" ng-disabled="false" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="contactPersonPhone" class="form-label ">聯絡人電話</label>
+                            <input type="text" class="form-control" id="contactPersonPhone" ng-model="editRow.SHOP_CONTACT_TEL" name="contactPersonPhone" ng-disabled="false" />
+                        </div>
+                        <div class="col mb-3">
+                            <label for="contactPersonEmail" class="form-label ">聯絡人Email</label>
+                            <input type="text" class="form-control" id="contactPersonEmail" ng-model="editRow.SHOP_MAIL" name="contactPersonEmail" ng-disabled="false" />
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label ">公司地址</label>
+                        <div class="row row-cols-1 row-cols-md-2">
+                            <div class="col">
+                                <div class="row">
+                                    <div class="col mb-3">
+                                        <input type="text" class="form-control" placeholder="請輸入您的地址" id="SHOP_CITY" ng-model="editRow.SHOP_CITY" name="SHOP_CITY" ng-disabled="false" />
+                                    </div>
+                                    <div class="col mb-3">
+                                        <input type="text" class="form-control" placeholder="請輸入您的地址" id="SHOP_COUNTRY" ng-model="editRow.SHOP_COUNTRY" name="SHOP_COUNTRY" ng-disabled="false" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <input type="text" class="form-control" placeholder="請輸入您的地址" id="SHOP_ADDR" ng-model="editRow.SHOP_ADDR" name="SHOP_ADDR" ng-disabled="false" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label ">收貨地址</label>
+                        <div class="row row-cols-1 row-cols-md-2">
+                            <div class="col">
+                                <div class="row">
+                                    <div class="col mb-3">
+                                        <input type="text" class="form-control" placeholder="請輸入您的地址" id="SHIP_CITY" ng-model="editRow.SHIP_CITY" name="SHIP_CITY" ng-disabled="false" />
+                                    </div>
+                                    <div class="col mb-3">
+                                        <input type="text" class="form-control" placeholder="請輸入您的地址" id="SHIP_COUNTRY" ng-model="editRow.SHIP_COUNTRY" name="SHIP_COUNTRY" ng-disabled="false" />
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col mb-3">
+                                <input type="text" class="form-control" placeholder="請輸入您的地址" id="SHIP_ADDR" ng-model="editRow.SHIP_ADDR" name="SHIP_ADDR"  ng-disabled="false"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-main w-10" id="exit" type="button" ng-click="exit()">返回</button>
+                    <button class="btn btn-main w-10" id="edit" type="button" ng-click="editShop()">修改</button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+    @section Scripts {
+    <script type="text/javascript">
+
+
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                $scope.progNo = 'Member';
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.password = "";
+                $scope.passwordCheck = "";
+                //程式代碼
+                $scope.editRow = new Object();
+                $scope.loading = false;
+
+                $(function() {
+                    $scope.getMember();
+                });
+
+                $scope.getMember = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetShopEntity";     //指定那一個查詢
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                //debugger;
+                                if (a_data.dt1.length > 0) {
+                                    $scope.editRow = a_data.dt1[0];
+                                } else {
+                                    $scope.editRow = a_data.dt1;
+                                    $scope.detailRow = new Object();
+                                }
+
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+
+                }
+
+                $scope.exit = function() {
+location.href = '/SHOP/Member/userCenter'; 
+                }
+
+                $scope.editShop = () =>{
+                    $scope.loading = true;
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "EditShopByMyself";     //指定那一個查詢
+                    console.log($scope.editRow)
+                    l_delta.oldRow.data = $scope.editRow
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            if (a_data.Result == "true") {
+                                //debugger;
+                                swal(a_data.dt1, '', 'success').catch(swal.noop);
+                            }else{
+                                swal(a_data.dt1, '', 'warning').catch(swal.noop);
+                            }
+                             $scope.loading = false;
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = Message;
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+
+            }]);
+    </script>
+}

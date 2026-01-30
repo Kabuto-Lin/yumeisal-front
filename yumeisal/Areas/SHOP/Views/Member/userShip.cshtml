@@ -1,0 +1,325 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/member.css" rel="stylesheet">
+}
+
+<div>
+    @*按鈕列*@
+    <div class="container">
+        <div class="py-3">
+            <a href="./userShipCreate" class="btn bgc_green text-white me-2">
+                <i class="fas fa-plus"></i>
+                <span class="">新增</span>
+            </a>
+            <button class="btn bgc_green text-white me-2" data-bs-toggle="modal" data-bs-target="#importModa3">
+                <i class="fas fa-plus"></i>
+                <span class="">匯入</span>
+            </button>
+            <button class="btn bgc_green text-white  download" data-bs-toggle="modal" data-bs-target="#importModa2">
+                <i class="fas fa-cloud-download-alt"></i>
+                <span class="">批量建立範本下載</span>
+            </button>
+        </div>
+    </div>
+    @*紀錄清單*@
+    <div class="container px-0">
+        @*響應式*@
+        <div class="row row-cols-1">
+            @*一筆紀錄*@
+            <div class="col" ng-repeat="item in shipList " >
+                <div class="bg-white px-2 pt-2 pb-3 fw-bold mb-2 position-relative">
+                    <div class="mt-1">建立日期：{{item.DATE}}</div>
+                    <div class="mt-1">連絡人：{{item.CONSIGNEE_NAME}}</div>
+                    <div class="mt-1">電話：{{item.SHIP_TEL}}</div>
+                    <div class="mt-1">地址：{{item.SHIP_CITY}}{{item.SHIP_COUNTRY}}{{item.SHIP_ADDR}}</div>
+                    <button class="btn bgc_yellow mt-3 fw-bold w-100" ng-click="edit(item.CONSIGNEE_ID)">編輯</button>
+                    <button class="btn bgc_green mt-3 fw-bold text-white w-100" ng-click="delete(item.CONSIGNEE_ID)">刪除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+     <!--------下載範本excel-------------------------------------------------->
+    <div class="modal fade" id="importModa2" tabindex="-1" role="dialog" aria-labelledby="importModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="exampleModalLabel">下載範本</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                      
+                        <div>
+                            <a href="~/zTemplate/ship.csv">匯入出貨地址範例下載</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer ">
+                    <div class="btn-section col-md-2 col-sm-2 col-xs-2">
+                        <button type="button" class="btn btn-main" data-bs-dismiss="modal" aria-hidden="true">確定</button>
+                    </div>
+                    <div class="btn-section col-md-2 col-sm-2 col-xs-2">
+                        <button type="button" class="btn btn-main" data-bs-dismiss="modal" aria-hidden="true"><span class="fa-solid fa-xmark"></span>取消</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+     <!--------匯入excel-------------------------------------------------->
+    <div class="modal fade" id="importModa3" tabindex="-1" role="dialog" aria-labelledby="importModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="exampleModalLabel">選擇檔案(限定副檔名.csv)</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="input-group ">
+                            <label class="input-group-btn">
+                                <span class="btn btn-main">
+                                    選擇檔案<input name="stxtD_FILENAME1" type="file" file-model="d_FILENAME1" style="display: none;" accept="text/csv" onchange="readURL(this)">
+                                </span>
+                            </label>
+                            <input name="show_file_name" type="text" class="form-control col-xs-10" id="show_file_name" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer ">
+                    <div class="btn-section col-md-2 col-sm-2 col-xs-2">
+                        <button type="button" class="btn btn-main" ng-click="submit()">確定</button>
+                    </div>
+                    <div class="btn-section col-md-2 col-sm-2 col-xs-2">
+                        <button type="button" class="btn btn-main" data-bs-dismiss="modal" ng-click="doClear()"><span class="fa-solid fa-xmark"></span>取消</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    @section Scripts {
+        <script type="text/javascript">
+        let gallery = new Array();
+        let gallery2 = new Array();
+            readURL = input => {
+                gallery2 = [];
+                if (input.files && input.files.length >= 0) {
+                    for (let i = 0; i < input.files.length; i++) {
+                        let reader = new FileReader();
+                        reader.onload = function (e) {
+                            //gallery[i] = e.target.result;
+                        }
+                        reader.readAsDataURL(input.files[i]);
+                        gallery2.push(input.files[i]);
+                    }
+                }
+                console.log('file',gallery)
+                var file_name = document.getElementById('show_file_name');
+                file_name.value = input.files[0].name;
+            }
+            const body = document.getElementsByTagName("body")[0];
+            body.style.backgroundColor = "#f2f2f2";
+
+            var myApp = angular.module('myApp', ['ngResource']);
+            //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+            myApp.factory('myServer', ['$resource', function ($resource) {
+                return $resource('/api/:controller/:action', { action: 'Init' }, {
+                    'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+                });
+            }]);
+
+            //controller
+            myApp.controller('MCtrl', ['$scope', '$window', 'myServer','$http',
+                function ($scope, $window, myServer,$http) {
+                    $scope.progNo = 'Member';
+                    //程式代碼
+                    $scope.progApi = 'api' + $scope.progNo;
+                    $scope.loading = false;
+                    $scope.CsvData = [];
+                     $(function() {
+                        $scope.GetShip();
+                    });
+                    $scope.GetShip = () => {
+                        var l_delta1 = newDeltaQuOther();
+                        l_delta1.name = "GetShip";
+                        myServer.QuOther({ controller: $scope.progApi }, l_delta1,
+                            //success
+                            function(a_data) {
+                                $scope.loading = false;
+                                var l_OK = a_data.OK;
+                                if (a_data.Result == "true") {
+                                    if (a_data.dt1.length > 0) {
+                                        $scope.shipList = a_data.dt1;
+                                        console.log('data', $scope.shipList);
+                                    }
+                                }
+                            }
+                        );
+                    }
+                    $scope.edit = (CONSIGNEE_ID) => {
+                        console.log('CONSIGNEE_ID',CONSIGNEE_ID)
+                        window.location.href = "/SHOP/Member/userShipCreate?CONSIGNEE_ID=" + CONSIGNEE_ID;
+                    }
+
+                    $scope.delete = (CONSIGNEE_ID) =>{
+                        console.log('CONSIGNEE_ID',CONSIGNEE_ID)
+                        var l_delta1 = newDeltaQuOther();
+                        l_delta1.oldRow.CONSIGNEE_ID = CONSIGNEE_ID;
+                        l_delta1.name = "DeleteShip";
+                        myServer.QuOther({ controller: $scope.progApi }, l_delta1,
+                            //success
+                            function(a_data) {
+                                $scope.loading = false;
+                                var l_OK = a_data.OK;
+                                if (a_data.Result == "true") {
+                                 
+                                        swal({
+                                            title:'刪除成功',
+                                            type:'success',
+                                            confirmButtonText: '確定'
+                                        }).then(()=>{
+                                            $scope.GetShip();
+                                        })
+                                    
+                                }
+                            }
+                        );
+                    }
+                    //匯入
+                     $scope.submit = () => {
+                    if (gallery2.length > 0) {
+                        var l_arg = new Object();
+                        l_arg.message = '';
+                        l_arg.cancel = false;
+                        l_arg.files = [];
+                        for (var i = 0; i < gallery2.length; i++) {
+                            if (gallery2[i].type != "text/csv") {
+                                swal({
+                                    position: 'top',
+                                    type: 'error',
+                                    title: "檔案類型錯誤！",
+                                    showConfirmButton: true,
+                                    timer: 3000,
+                                    heightAuto: false
+                                });
+                                return;
+                            }
+                            l_arg.files.push(gallery2[i]);
+                        }
+
+                        if (l_arg.files.length == 0) {
+                            swal({
+                                position: 'top',
+                                type: 'error',
+                                title: "請選擇檔案以供上傳！",
+                                showConfirmButton: true,
+                                timer: 3000,
+                                heightAuto: false
+                            });
+                            return;
+                        }
+                        var index1 = 0;
+                        console.log('files',l_arg.files)
+                        angular.forEach(l_arg.files, function(a_fileName) {
+                            var l_fd = new FormData();
+                            var files = a_fileName;
+                            console.log('files', files)
+                            l_fd.append('file', a_fileName);
+                            
+                            $http.post('/api/UpLoad/UpLoadFile', l_fd,
+                                {
+                                    transformRequest: angular.identity,
+                                    headers: { 'Content-Type': undefined }
+                                })
+                                .then(
+                                    function(a_data) {
+                                        $scope.loading = false;
+                                        //取得執行批次處理結果 uploaded---------------
+                                        var l_arg = new Object();
+                                        l_arg.files = a_data;
+                                        l_arg.isShowMessage = true;
+                                        l_arg.message = '';
+                                        if (l_arg.message == '') {
+                                            //主檔圖片傳入TMP
+                                            if (files != null) {
+                                                $scope.TMP = l_arg.files.data[0];
+                                                //$scope.CsvData = [];
+                                                $scope.CsvData.push({ NAME: files.name, ImgFile: files, TMP: $scope.TMP, OldName: $scope.OldName });
+                                                index1++;
+                                            }
+                                            if (index1 == gallery2.length) {
+                                                console.log('$scope.CsvData', $scope.CsvData)
+                                                var delta2 = newDeltaQuOther();
+                                                delta2.name = "BatchAddShip";
+                                                delta2.oldRow.csvdata = $scope.CsvData;
+                                                myServer.QuOther({ controller: $scope.progApi }, delta2,
+                                                    function(result) {
+                                                        if (result.OK == "TRUE") {
+                                                            console.log('result', result.Msg);
+                                                            swal({
+                                                                position: 'top',
+                                                                type: 'success',
+                                                                title: "匯入出貨地點資料成功",
+                                                                showConfirmButton: true,
+                                                                timer: 3000,
+                                                                heightAuto: false
+                                                            });
+                                                            setTimeout(window.location.reload(), 3000);
+                                                        } else {
+                                                            //swal({
+                                                            //    position: 'top',
+                                                            //    type: 'error',
+                                                            //    title: "匯入分店資料失敗",
+                                                            //    message: result.MSG,
+                                                            //    showConfirmButton: true,
+                                                            //    timer: 3000,
+                                                            //    heightAuto: false
+                                                            //});
+                                                             swal(result.MSG, '', 'error').catch(swal.noop);
+                                                            console.log('error',result.MSG);
+                                                        }
+                                                    }
+                                                )
+                                            }
+                                        }
+                                        /*上傳作業完成！*/
+                                        if (l_arg.isShowMessage){
+                                             $scope.TMP = null;/*將TMP清空*/
+                                        }
+                                            $scope.CsvData = [];
+                                            //$scope.editRow.Fname = null;
+                                           
+                                    })
+                                ,
+                                function(a_err) {
+                                    $scope.loading = false;
+                                    $scope.CsvData = [];
+                                    swal({
+                                        position: 'top',
+                                        type: 'error',
+                                        title: "圖片上傳失敗",
+                                        showConfirmButton: true,
+                                        timer: 3000,
+                                        heightAuto: false
+                                    });
+
+                                }
+                        });
+                    }
+                }
+                     //取消匯入
+                    $scope.doClear = function () {
+                        //$scope.searchData.FILE_NAME = "";
+                        $("input[name='show_file_name']").val('');//將名稱清空，避免重複上傳
+                        $("input[type='file']").val('');
+                        $scope.CsvData = [];
+                        //$scope.d_FILENAME1 = "";
+                    }
+                }]);
+        </script>
+    }

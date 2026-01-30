@@ -1,0 +1,109 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/member.css" rel="stylesheet">
+}
+<style>
+    
+    .title{
+        margin-bottom:20px;
+        font-size:20px;
+    }
+    .txt{
+        font-size:20px;
+    }
+    .couponFont{
+        font-size:15px;
+    }
+    .txtColor{
+        color:#9ca3ab;
+    }
+    .coupon{
+        border: 2px solid;
+        border-radius: 10px;
+    }
+    /*.translate-middle2{
+        transform:translate(-35%,-35%) rotate(-45deg)
+    }*/
+</style>
+<div>
+    
+    @*按鈕列*@
+  @*  <div class="container">
+       
+        <div class="py-3">
+            <a href="./userBranchCreate" class="btn bgc_green text-white me-2">
+                <i class="fas fa-plus"></i>
+                <span class="">新增</span>
+            </a>
+        </div>
+    </div>*@
+    @*紀錄清單*@
+    <div class="container ">
+         <span class="title">我的折價卷</span>
+        @*響應式*@
+        <div class="row row-cols-1 row-cols-lg-2 row-cols-xl-3 ">
+            @*一筆紀錄*@
+            <div class="col" ng-repeat="item in couponList">
+                <div class="bg-white px-2 pt-2 pb-4 fw-bold mb-3 position-relative ">
+                    <div class="d-flex justify-content-between">
+                        <span class="badge bg-info text-dark couponFont couponKind" ng-if="item.COUPON_KIND =='01'">{{item.COUPON_KIND_NM}}</span>
+                        <span class="badge bg-warning text-dark couponFont couponKind" ng-if="item.COUPON_KIND =='02'">{{item.COUPON_KIND_NM}}</span>
+                        <span class="badge bg-success text-white couponFont couponKind" ng-if="item.COUPON_KIND =='03'">{{item.COUPON_KIND_NM}}</span>
+                        <span class="text-danger" ng-if="item.COUPON_DISCOUNT !=0">${{item.COUPON_DISCOUNT}}</span>
+                    </div>
+                    
+                    <div class="txt ">{{item.COUPON_NAME}}</div>
+                    <div class="couponFont">備註：<span class="txtColor">{{item.MEMO}}</span></div>
+                    <div class="position-absolute bottom-0"><small class="text-danger">使用期限：{{item.SEND_DATE2}}~{{item.COUPON_EDATE2}}</small></div>
+                    
+                </div>
+            </div>
+         
+        </div>
+    </div>
+
+</div>
+
+    @section Scripts {
+        <script type="text/javascript">
+      
+            const body = document.getElementsByTagName("body")[0];
+            body.style.backgroundColor = "#f2f2f2";
+
+            var myApp = angular.module('myApp', ['ngResource']);
+            //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+            myApp.factory('myServer', ['$resource', function ($resource) {
+                return $resource('/api/:controller/:action', { action: 'Init' }, {
+                    'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+                });
+            }]);
+
+            //controller
+            myApp.controller('MCtrl', ['$scope', '$window', 'myServer','$http',
+                function ($scope, $window, myServer,$http) {
+                    $scope.progNo = 'Coupon';
+                    //程式代碼
+                    $scope.progApi = 'api' + $scope.progNo;
+                    $scope.loading = false;
+                    $scope.CsvData = [];
+                     $(function() {
+                       $scope.getCouponList()
+                    });
+                    $scope.getCouponList = () =>{
+                        var l_delta = newDeltaQuOther();
+                        l_delta.name = "GetCoupon";     //指定那一個查詢
+                        myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                            //success
+                            function(a_data) {
+                                $scope.loading = false;
+                                $scope.couponList = a_data.dt1;
+                                console.log(a_data.dt1)
+                            }
+                        );
+                    }
+                }]);
+        </script>
+    }

@@ -1,0 +1,308 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead {
+    <link href="~/css/YUMEI/orderAccept.css" rel="stylesheet">
+}
+<div class="pt-2">
+    <div class="container bg-white mt-2">
+        <form action="" class="py-3">
+            <h5 class="fw-bold">驗收反饋</h5>
+            <div class="d-flex dlex-row justify-content-between text-white px-3 py-2 border border-0 bgc_green">
+                <div>您訂購的商品</div>
+            </div>
+            <div class="fw-bold bgc_cancel">
+                <div ng-repeat="(index,item) in Detail_D" class="d-flex justify-content-between py-1 px-3">
+                    <div>{{item.producT_NAME}}</div>
+                    <div>
+                        <input placeholder="損壞數量" id=`product{{index}}` type="text" ng-model="badqty[index]" onkeyup="onlyNumber(this)" required />
+                        <span class="">克重</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="illustrate" class="form-label">驗收狀況說明</label>
+                <textarea class="form-control" id="illustrate" rows="4" placeholder="請輸入內容..." ng-model="feedbackText"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">損壞類型</label>
+                <select class="form-select py-2 ng-pristine ng-valid ng-not-empty ng-touched" ng-model="badtype">
+                    <option label="無" value="" selected="selected"></option>
+                    <option ng-repeat="item in BadType" value={{item.baD_NO}}>{{item.baD_NAME}}</option>
+                </select>
+            </div>
+            @*<input type="button" ng-click="test()" value="12345" />*@
+            <div class="mb-3">
+                <label for="" class="form-label">照片上傳</label>
+                <div class="input-group">
+                    <input id="file-upload"
+                           type="file"
+                           accept="image/*"
+                           multiple="multiple"
+                           onchange="readURL(this)"
+                           class="form-control">
+                    <label for="file-upload" class="inputfile"></label>
+                    <label class="input-group-text bgc_green text-white" for="file-upload">上傳</label>
+                </div>
+            </div>
+            <div id="output" class="row row-cols-2 row-cols-md-4"></div>
+            <div class="pt-2">
+                <div class="row">
+                    <div class="col">
+                        <a class="btn fw-bold w-100 bgc_cancel" href="/SHOP/OrderList/orderLoading/?ORDER_ID=@ViewBag.ORDER_ID">取消</a>
+                    </div>
+                    <div class="col">
+                        <input type="button" ng-click="submit()" class="btn fw-bold w-100 bgc_yellow" value="送出" />
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script type="text/javascript">
+        // 上傳圖片+檢視
+
+        // 儲存input的陣列
+        let gallery = new Array();
+        let gallery2 = new Array(); //儲存圖片
+        //壓縮圖片轉至FILE檔案
+        function dataUrlToFile(dataUrl, filename) {
+          const arr = dataUrl.split(',');
+          const mime = arr[0].match(/:(.*?);/)[1];
+          const bstr = atob(arr[1]);
+          let n = bstr.length;
+          const u8arr = new Uint8Array(n);
+          while (n--) {
+            u8arr[n] = bstr.charCodeAt(n);
+          }
+          return new File([u8arr], filename, {type: mime});
+        }
+        //新增圖像至畫面區
+
+        readURL = input => {
+            if (input.files && input.files.length >= 0) {
+                for (let i = 0; i < input.files.length; i++) {
+
+                    let file = input.files[i];
+                    let image = new Image();
+                    let reader = new FileReader();
+                    let compressedDataUrl;
+                    reader.onload = function (e) {
+                        image.src = reader.result;
+                        image.onload = function(){
+                            let canvas = document.createElement(`canvas`)
+                            let ctx = canvas.getContext('2d')
+                            canvas.width = image.width * 0.5;
+                            canvas.height = image.height * 0.5;
+                            ctx.drawImage(image,0,0,canvas.width,canvas.height)
+                            compressedDataUrl = canvas.toDataURL('image/jpeg',0.8) //壓縮後的圖片資料(base64)
+                            //console.log('壓縮後的圖片',compressedDataUrl)
+                            let compressFile = dataUrlToFile(compressedDataUrl,file.name) //壓縮後的圖片檔案(FILE)
+                            console.log('壓縮後的圖片檔案',compressFile) //FILE
+                            gallery2.push(compressFile);
+                            gallery[i] = compressedDataUrl;
+                            let img = `<div onmouseover="getClose(this)" id="c${i}" class="picframe"  data-index='${i}'>
+                                <i class='fas fa-times' id="close${i}" onclick="del(this)" aria-hidden="true"></i>
+                                <img class='img-fluid' src="${gallery[i]}">
+                              </div>`;
+                            let output = document.getElementById('output');
+                            output.innerHTML += img;
+                            console.log(gallery2)
+                        }
+                    }
+                    reader.readAsDataURL(input.files[i]);
+
+
+                }
+            } else {
+                let noPictures = "<p>目前沒有圖片</p>";
+                let output = document.getElementById('output');
+                output.innerHTML + noPictures;
+            }
+        }
+
+        // 刪除按鈕執行刪除的方法
+         del=e=>{
+            let parent = document.getElementById(e.id).parentElement;
+            parent.remove();
+            const index = parent.dataset.index;
+            delete gallery[index];
+            gallery2.splice(index,1);
+         }
+
+        // 獲得刪除按鈕icon的方法
+        getClose = x => {
+            document.getElementById(x.id).firstElementChild.classList.add("active");
+            document.getElementById(x.id).addEventListener('mouseout', function () {
+                document.getElementById(x.id).firstElementChild.classList.remove("active");
+            })
+        }
+        onlyNumber = (obj) =>{
+            obj.value = obj.value.replace(/[^\d.]/g,"");  //清除“數字”和“.”以外的字符
+
+            obj.value = obj.value.replace(/\.{2,}/g,"."); //只保留第一個. 清除多餘的
+
+            obj.value = obj.value.replace(".","$#$").replace(/\./g,"").replace("$#$",".");
+
+            obj.value = obj.value.replace(/^(\-)*(\d+)\.(\d\d).*$/,'$1$2.$3');//只能輸入兩個小數
+
+            if(obj.value.indexOf(".")< 0 && obj.value !=""){
+                //以上已經過濾，此處控制的是如果沒有小數點，首位不能爲類似於 01、02的金額
+                obj.value= parseFloat(obj.value);
+            }
+            if(obj.value.indexOf("0") == 0 && obj.value.search("0.")>-1){
+                //若有小數點 不得有01.123的情形
+                obj.value= parseFloat(obj.value);
+            }
+        }
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function ($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer', '$http',
+            function ($scope, $window, myServer ,$http) {
+                //程式代碼
+                  $scope.progNo = 'OrderAccept';
+                //程式代碼
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.loading = false;
+                $scope.ImgData = [];
+                $scope.badqty = [];
+                $scope.Detail_D = @Html.Raw(Json.Serialize(ViewBag.DETAIL_D));
+                $scope.BadType = @Html.Raw(Json.Serialize(ViewBag.BAD_TYPE));
+                console.log('Detail_D',$scope.Detail_D)
+                $scope.orderID = '@ViewBag.ORDER_ID';
+                $scope.TMP = null;/*將TMP清空*/
+                $scope.feedbackText = '';
+                //$scope.back = () => {
+                //    window.location.href = "/SHOP/OrderAccept/accept/?ordeR_ID=" + $scope.orderID;
+                //    console.log('href', $scope.orderID)
+                //}
+                $scope.test =() =>{
+                    console.log($scope.badqty)
+                    console.log($scope.badtype)
+                    console.log($scope.feedbackText)
+                }
+                                        $scope.submit = () => {
+            $scope.loading = true;
+
+            // 1. 檢查圖片處理狀態
+            var outputDiv = document.getElementById('output');
+            if (outputDiv.innerHTML !== "" && gallery2.length === 0) {
+                swal({
+                    type: 'warning',
+                    title: "圖片處理中",
+                    text: "請稍等圖片顯示於下方後再按送出",
+                    timer: 2000,
+                    showConfirmButton: true
+                });
+                $scope.loading = false;
+                return;
+            }
+
+            function showError(title, detail) {
+                // 如果有詳細錯誤物件，轉成字串顯示，方便除錯
+                var msg = title;
+                if (detail) {
+                    if (typeof detail === 'object') {
+                        msg += "\n" + JSON.stringify(detail);
+                    } else {
+                        msg += "\n" + detail;
+                    }
+                }
+
+                swal({
+                    type: 'error',
+                    title: "發生錯誤",
+                    text: msg, // 把錯誤訊息放在 text 區域以免標題太長被切掉
+                    showConfirmButton: true
+                });
+                $scope.loading = false;
+            }
+
+            // 2. 圖片上傳邏輯
+            if (gallery2.length > 0) {
+                var l_arg = new Object();
+                l_arg.files = gallery2;
+                var index1 = 0;
+
+                angular.forEach(l_arg.files, function(a_fileName) {
+                    var l_fd = new FormData();
+
+                    // 修改後 (改成單數)
+                    l_fd.append('file', a_fileName);
+
+
+                    $http.post('/api/UpLoad/UpLoadFile', l_fd, {
+                        transformRequest: angular.identity,
+                        headers: { 'Content-Type': undefined }
+                    }).then(function(a_data) {
+                        if (a_data.data) {
+                             // 根據回傳格式取值
+                             $scope.TMP = Array.isArray(a_data.data) ? a_data.data[0] : a_data.data;
+                             $scope.ImgData.push({ NAME: a_fileName.name, ImgFile: a_fileName, TMP: $scope.TMP, OldName: $scope.OldName });
+                        }
+                        index1++;
+                        if (index1 == gallery2.length) {
+                            saveData();
+                        }
+                    }, function(a_err) {
+                        console.error("圖片上傳失敗:", a_err);
+                        // 顯示完整的錯誤狀態
+                        showError("圖片上傳失敗 (API Error)", "Status: " + a_err.status + " - " + a_err.statusText);
+                    });
+                });
+            } else {
+                saveData();
+            }
+
+            // 3. 資料存檔邏輯
+            function saveData() {
+                var delta2 = newDeltaQuOther();
+                delta2.name = "OrderFeedBack";
+                delta2.oldRow.imgdata = $scope.ImgData;
+                delta2.oldRow.orderID = $scope.orderID;
+
+                // 檢查損壞類型必填
+                if ($scope.badtype == null || $scope.badtype === "") {
+                    showError("需要填寫損壞類型");
+                    return;
+                }
+
+                // 重量檢查已移除 (允許不填)
+
+                delta2.oldRow.badQty = $scope.badqty;
+                delta2.oldRow.badType = $scope.badtype;
+                delta2.oldRow.feedbackText = $scope.feedbackText;
+
+                myServer.QuOther({ controller: $scope.progApi }, delta2, function(result) {
+                    console.log("Backend Result:", result); // 在 Console 方便查看
+
+                    if (result.OK == "TRUE") {
+                        window.location.href = "/SHOP/OrderAccept/orderCompleted?ordeR_ID=" + $scope.orderID;
+                    } else {
+                        // --- 修改點 B: 強制顯示完整錯誤訊息 ---
+                        // 優先抓 MSG, 再抓 errorMsg, 最後把整個 result 物件印出來
+                        var errorDetail = result.MSG || result.errorMsg || result;
+                        showError("驗收紀錄失敗", errorDetail);
+                    }
+                });
+            }
+        };
+
+            }
+
+        ]);
+    </script>
+}

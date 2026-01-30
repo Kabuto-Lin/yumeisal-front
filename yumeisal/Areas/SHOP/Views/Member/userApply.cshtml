@@ -1,0 +1,39 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/member.css" rel="stylesheet">
+}
+
+<div class="container">
+    <form class="member">
+        <div class="my-3">
+            <label for="Email" class="form-label">請輸入你欲申請的帳號</label>
+            <input type="email" class="form-control" id="Email" placeholder="abc123@gmail.com">
+        </div>
+        <button class="btn btn-main w-100">送出</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+
+        var myApp = angular.module('myApp', ['ngResource']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function ($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function ($scope, $window, myServer) {
+                //程式代碼
+
+                $scope.loading = false;
+
+            }]);
+    </script>
+}

@@ -1,0 +1,179 @@
+[
+  {
+    // �n��X�����j���W�١C�i�H�]�t�����۹��|bundleconfig.json���C����
+    "outputFileName": "wwwroot/build/css/webCss.css",
+    // �n�N���j�b�@�_����󪺼ƲաC�o�ǬO�t�m��󪺬۹��|�C�i��A* �ŭȷ|�b�Ū���X���C�զX����Ҧ��C
+    "inputFiles": [
+      "wwwroot/css/reset.css",
+      "wwwroot/lib/bootstrap/5.1.3/css/bootstrap.css",
+      "wwwroot/lib/ng-grid/css/ng-grid-2.0.11.css",
+      "wwwroot/lib/ui-select/select.css",
+      "wwwroot/lib/jquery/css/jquery-ui-1.10.4.Datepicker.css",
+      "wwwroot/lib/jquery/css/jquery-ui-timepicker-addon-1.6.3.css",
+      "wwwroot/lib/sweetalert2/6.4.2/sweetalert2.css",
+      "wwwroot/css/Site.css",
+      "wwwroot/css/Index.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/build/css/Login.css",
+    "inputFiles": [
+      "wwwroot/css/Login.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/build/css/Forget.css",
+    "inputFiles": [
+      "wwwroot/css/Forget.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/build/js/forIE.js",
+    "inputFiles": [
+      "wwwroot/js/promise.min.js"
+    ],
+    // "��X�����Y��ﶵ�C
+    // "�i��A�q�{��-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  ���ܬO�_�ͦ����j����󪺷��M�g���лx�C�i��A�q�{-false
+    "sourceMap": true,
+    // "���ܬO�_�N�ͦ������K�[�춵�ؤ�󪺼лx�C" "�i��A�q�{-false",
+    "includeInProject": true
+    // �Ω�s�x�ͦ������N�X�M�g��󪺮ڸ�|�C
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/spin.js",
+    "inputFiles": [
+      "wwwroot/js/spin.js"
+    ],
+    // "��X�����Y��ﶵ�C
+    // "�i��A�q�{��-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  ���ܬO�_�ͦ����j����󪺷��M�g���лx�C�i��A�q�{-false
+    "sourceMap": true,
+    // "���ܬO�_�N�ͦ������K�[�춵�ؤ�󪺼лx�C" "�i��A�q�{-false",
+    "includeInProject": true
+    // �Ω�s�x�ͦ������N�X�M�g��󪺮ڸ�|�C
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/jquery.js",
+    "inputFiles": [
+      "wwwroot/lib/jquery/jquery-1.11.0.js",
+      "wwwroot/lib/jquery/jquery-ui-1.10.4.Datepicker.js",
+      "wwwroot/lib/jquery/jquery-ui-timepicker-addon-1.6.3.js",
+      "wwwroot/lib/jquery/jquery.ui.datepicker-zh-TW.js"
+    ],
+    // "��X�����Y��ﶵ�C
+    // "�i��A�q�{��-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  ���ܬO�_�ͦ����j����󪺷��M�g���лx�C�i��A�q�{-false
+    "sourceMap": true,
+    // "���ܬO�_�N�ͦ������K�[�춵�ؤ�󪺼лx�C" "�i��A�q�{-false",
+    "includeInProject": true
+    // �Ω�s�x�ͦ������N�X�M�g��󪺮ڸ�|�C
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/modernizr.js",
+    "inputFiles": [
+      "wwwroot/js/modernizr-*"
+    ],
+    // "��X�����Y��ﶵ�C
+    // "�i��A�q�{��-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  ���ܬO�_�ͦ����j����󪺷��M�g���лx�C�i��A�q�{-false
+    "sourceMap": true,
+    // "���ܬO�_�N�ͦ������K�[�춵�ؤ�󪺼лx�C" "�i��A�q�{-false",
+    "includeInProject": true
+    // �Ω�s�x�ͦ������N�X�M�g��󪺮ڸ�|�C
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/bootstrap.js",
+    "inputFiles": [
+      "wwwroot/lib/bootstrap/5.1.3/js/bootstrap.bundle.js",
+      "wwwroot/js/respond.js"
+    ],
+    // "��X�����Y��ﶵ�C
+    // "�i��A�q�{��-minify": { "enabled": true },
+    "minify": {
+      "enabled": false,
+      "commentMode": "none",
+      "adjustRelativePaths": false
+    },
+    //  ���ܬO�_�ͦ����j����󪺷��M�g���лx�C�i��A�q�{-false
+    "sourceMap": true,
+    // "���ܬO�_�N�ͦ������K�[�춵�ؤ�󪺼лx�C" "�i��A�q�{-false",
+    "includeInProject": true
+    // �Ω�s�x�ͦ������N�X�M�g��󪺮ڸ�|�C
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/angular.js",
+    "inputFiles": [
+      "wwwroot/lib/angularjs/1.8.0/angular.min.js",
+      "wwwroot/lib/angularjs/1.8.0/angular-route.min.js",
+      "wwwroot/lib/angularjs/1.8.0/angular-resource.min.js",
+      "wwwroot/lib/angularjs/1.8.0/angular-sanitize.js",
+      "wwwroot/lib/ui-select/select.js",
+      "wwwroot/lib/ng-grid/ng-grid-2.0.11.js",
+      "wwwroot/lib/ng-grid/ng-grid-custom.js",
+      "wwwroot/js/ui-bootstrap-2.4.0.js",
+      "wwwroot/lib/angularjs/1.8.0/i18n/angular-locale_zh-tw.js",
+      "wwwroot/lib/ng-grid/ngGridCsvExportPlugin.js",
+      "wwwroot/lib/ng-grid/i18n/zh-tw.js" //ng-grid�y���]
+    ],
+    // "��X�����Y��ﶵ�C
+    // "�i��A�q�{��-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  ���ܬO�_�ͦ����j����󪺷��M�g���лx�C�i��A�q�{-false
+    "sourceMap": true,
+    // "���ܬO�_�N�ͦ������K�[�춵�ؤ�󪺼лx�C" "�i��A�q�{-false",
+    "includeInProject": true
+    // �Ω�s�x�ͦ������N�X�M�g��󪺮ڸ�|�C
+    //"sourceMapRootPath": ""
+  },
+  {
+    "outputFileName": "wwwroot/build/js/mylibs.js",
+    "inputFiles": [
+      "wwwroot/lib/sweetalert2/6.4.2/sweetalert2.js",
+      "wwwroot/lib/ksijs/ksijs-config.js",
+      "wwwroot/lib/ksijs/ksijs-number.js",
+      "wwwroot/lib/ksijs/ksijs-date.js",
+      "wwwroot/lib/ksijs/ksijs-common.js",
+      "wwwroot/lib/ksijs/ksijs-template.js",
+      "wwwroot/lib/ksijs/ksijs-angular-directive.js",
+      "wwwroot/lib/ksijs/ksijs-angular-enums.js",
+      "wwwroot/lib/ksijs/ksijs-angular.js"
+    ],
+    // "��X�����Y��ﶵ�C
+    // "�i��A�q�{��-minify": { "enabled": true },
+    "minify": {
+      "enabled": true
+      //"renameLocals": true
+    },
+    //  ���ܬO�_�ͦ����j����󪺷��M�g���лx�C�i��A�q�{-false
+    "sourceMap": true,
+    // "���ܬO�_�N�ͦ������K�[�춵�ؤ�󪺼лx�C" "�i��A�q�{-false",
+    "includeInProject": true
+    // �Ω�s�x�ͦ������N�X�M�g��󪺮ڸ�|�C
+    //"sourceMapRootPath": ""
+  }
+]

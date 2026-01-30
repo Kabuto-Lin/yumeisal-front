@@ -1,0 +1,627 @@
+﻿@{
+    Layout = "~/Areas/SHOP/Views/Shared/_ShopLayout.cshtml";
+}
+
+@section AddToHead{
+    <link href="~/css/YUMEI/purchase.css" rel="stylesheet">
+}
+    <div class="p_cart" ng-repeat="(team, players)  in editRow | groupBy: 'SHOP_ID'">
+        1
+        {{ team }}
+        <ul>
+            <li ng-repeat="player in players">
+                {{player.name}}
+            </li>
+        </ul>
+    </div>
+    <div class="p_cart">
+        <!-- container -->
+        <div>
+            <div>
+                <!-- collapse -->
+                <div class="container bg-white" ng-if="1==2">
+                    <!-- 標題 -->
+                    <div class="row mt-3" id="refrigeration_title" data-bs-toggle="collapse" data-bs-target="#refrigeration" aria-expanded="true" aria-controls="refrigeration" onclick="drop(this)">
+                        <button class="d-flex dlex-row justify-content-between text-white px-3 py-2 bgc_green">
+                            <div>冷藏 ({{(editRow | filter:{ SHIP_TYPE: '01' }).length}})</div>
+                            <div><i class="fas fa-caret-down fa-caret-up"></i></div>
+                        </button>
+                    </div>
+                    <!-- 內容 -->
+                    <div class="collapse show" id="refrigeration">
+                        <!-- 商品清單 -->
+                        <div class="row row-cols-1 row-cols-lg-2 row-cols-xl-3">
+                            <!-- item -->
+                            <div class="col border-bottom py-3 bg-white" ng-repeat="item in editRow | filter:{ SHIP_TYPE: '01' }">
+                                <div class="row mx-0">
+                                    <div class="col-3 px-0">
+                                        <div class="rounded pb_100">
+                                            <!-- 圖片放置 -->
+                                            <img ng-if="item.PRODUCT_IMG == ''" src="~/images/FREONTEND/pic.jpg" />
+                                            <img ng-if="item.PRODUCT_IMG != ''" src="/images/PLAED05/{{item.PRODUCT_ID}}/{{item.PRODUCT_IMG}}" />
+                                        </div>
+                                        <div>
+                                            <input type="button" value="移除" ng-click="delProduct(item)" />
+                                        </div>
+                                    </div>
+                                    <div class="col-9 pe-0">
+                                        <div class="row g-0 h-100">
+                                            <div class="col-10">
+                                                <div class="fw-bold fm mb-1">{{item.PRODUCT_NAME}}</div>
+                                                <div class="mb-1 fs fw-bold fm ">
+                                                    單位：{{item.UNIT}}
+                                                </div>
+                                                <div class="mb-1 fs fw-bold fm ">
+                                                    規格：{{item.SPEC}}
+                                                </div>
+                                                @*<div class="mb-1 fs">商品代碼：{{item.PRODUCT_NO}}</div>*@
+                                                @*<div class="fw-bold mb-1 product_tag fs">{{item.SHIP_TYPE_NA}}產品</div>*@
+                                            </div>
+                                            <div class="col-2 d-flex align-items-center justify-content-end fw-bold h-100 fm" ng-show="PRICE_DISPLAY == '0'">
+                                                ${{item.PRICE| number:0}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mx-0">
+                                    <div class="col-9 ms-auto">
+                                        <div class="row">
+                                            <div class="col-8">
+                                                <div class="row g-0 mx-0 align-items-center">
+                                                    <div class="col-3 d-flex justify-content-center">
+                                                        <button type="button" class="btn bg-tag product_btn align-items-center minus" id="{{item.PRODUCT_ID}}Reduce" ng-click="reduce(item)">-</button>
+                                                    </div>
+                                                    <div class="col-6 d-flex justify-content-center">
+                                                        <input type="number" class="form-control" id="quantity_{{item.PRODUCT_ID}}" min="0" ng-model="item.QTY" only-integer-str ng-change="subtotalChange(item)" ng-focus="item.QTY=null" ng-blur="blur1(item)">
+                                                    </div>
+                                                    <div class="col-3 d-flex justify-content-center">
+                                                        <button type="button" class="btn bg-tag product_btn align-items-center add" id="{{item.PRODUCT_ID}}Add" ng-click="add(item)">+</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- collapse -->
+                <div class="container bg-white" ng-if="1==2">
+                    <!-- 標題 -->
+                    <div class="row mt-3" id="normal_title" data-bs-toggle="collapse" data-bs-target="#normal_temperature" aria-expanded="true" aria-controls="normal_temperature" onclick="drop(this)">
+                        <button class="d-flex dlex-row justify-content-between text-white px-3 py-2 bgc_green">
+                            <div>常溫 ({{(editRow | filter:{ SHIP_TYPE: '00' }).length}})</div>
+                            <div><i class="fas fa-caret-down"></i></div>
+                        </button>
+                    </div>
+                    <!-- 內容 -->
+                    <div class="collapse show" id="normal_temperature">
+                        <!-- 商品清單 -->
+                        <div class="row row-cols-1 row-cols-lg-2 row-cols-xl-3">
+                            <!-- item -->
+                            <div class="col border-bottom py-3 bg-white" ng-repeat="item in editRow | filter:{ SHIP_TYPE: '00' }">
+                                <div class="row mx-0">
+                                    <div class="col-3 px-0">
+                                        <div class="rounded pb_100">
+                                            <!-- 圖片放置 -->
+                                            <img ng-if="item.PRODUCT_IMG == ''" src="~/images/FREONTEND/pic.jpg" />
+                                            <img ng-if="item.PRODUCT_IMG != ''" src="/images/PLAED05/{{item.PRODUCT_ID}}/{{item.PRODUCT_IMG}}" />
+                                        </div>
+                                        <div>
+                                            <input type="button" value="移除" ng-click="delProduct(item)" />
+                                        </div>
+                                    </div>
+                                    <div class="col-9 pe-0">
+                                        <div class="row g-0 h-100">
+                                            <div class="col-10">
+                                                <div class="fw-bold fm mb-1">{{item.PRODUCT_NAME}}</div>
+                                                <div class="mb-1 fs fw-bold fm ">
+                                                    單位：{{item.UNIT}}
+                                                </div>
+                                                <div class="mb-1 fs fw-bold fm ">
+                                                    規格：{{item.SPEC}}
+                                                </div>
+                                                <div class="fw-bold mb-1 product_tag fs">{{item.SHIP_TYPE_NA}}產品</div>
+                                            </div>
+                                            <div class="col-2 d-flex align-items-center justify-content-end fw-bold h-100 fm" ng-show="PRICE_DISPLAY == '0'">
+                                                ${{item.PRICE| number:0}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mx-0">
+                                    <div class="col-9 ms-auto">
+                                        <div class="row">
+                                            <div class="col-8">
+                                                <div class="row g-0 mx-0 align-items-center">
+                                                    <div class="col-3 d-flex justify-content-center">
+                                                        <button type="button" class="btn bg-tag product_btn align-items-center minus" id="{{item.PRODUCT_ID}}Reduce" ng-click="reduce(item)">-</button>
+                                                    </div>
+                                                    <div class="col-6 d-flex justify-content-center">
+                                                        <input type="number" class="form-control" id="quantity_{{item.PRODUCT_ID}}" min="0" ng-model="item.QTY" only-integer-str ng-change="subtotalChange(item)" ng-focus="item.QTY=null" ng-blur="blur1(item)">
+                                                    </div>
+                                                    <div class="col-3 d-flex justify-content-center">
+                                                        <button type="button" class="btn bg-tag product_btn align-items-center add" id="{{item.PRODUCT_ID}}Add" ng-click="add(item)">+</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <!-- collapse -->
+                <div class="container bg-white" ng-if="1==2">
+                    <!-- 標題 -->
+                    <div class="row mt-3" id="freezing_title" data-bs-toggle="collapse" data-bs-target="#freezing" aria-expanded="true" aria-controls="freezing" onclick="drop(this)">
+                        <button class="d-flex dlex-row justify-content-between text-white px-3 py-2 bgc_green">
+                            <div>冷凍 ({{(editRow | filter:{ SHIP_TYPE: '02' }).length}})</div>
+                            <div><i class="fas fa-caret-down"></i></div>
+                        </button>
+                    </div>
+                    <!-- 內容 -->
+                    <div class="collapse show" id="freezing">
+
+                        <!-- 商品清單 -->
+                        <div class="row row-cols-1 row-cols-lg-2 row-cols-xl-3">
+                            <!-- item -->
+                            <div class="col border-bottom py-3 bg-white" ng-repeat="item in editRow | filter:{ SHIP_TYPE: '02' }">
+                                <div class="row mx-0">
+                                    <div class="col-3 px-0">
+                                        <div class="rounded pb_100">
+                                            <!-- 圖片放置 -->
+                                            <img ng-if="item.PRODUCT_IMG == ''" src="~/images/FREONTEND/pic.jpg" />
+                                            <img ng-if="item.PRODUCT_IMG != ''" src="/images/PLAED05/{{item.PRODUCT_ID}}/{{item.PRODUCT_IMG}}" />
+                                        </div>
+                                        <div>
+                                            <input type="button" value="移除" ng-click="delProduct(item)" />
+                                        </div>
+                                    </div>
+                                    <div class="col-9 pe-0">
+                                        <div class="row g-0 h-100">
+                                            <div class="col-10">
+                                                <div class="fw-bold fm mb-1">{{item.PRODUCT_NAME}}</div>
+                                                <div class="mb-1 fs fw-bold fm ">
+                                                    單位：{{item.UNIT}}
+                                                </div>
+                                                <div class="mb-1 fs fw-bold fm ">
+                                                    規格：{{item.SPEC}}
+                                                </div>
+                                                <div class="fw-bold mb-1 product_tag fs">{{item.SHIP_TYPE_NA}}產品</div>
+                                            </div>
+                                            <div class="col-2 d-flex align-items-center justify-content-end fw-bold h-100 fm" ng-show="PRICE_DISPLAY == '0'">
+                                                ${{item.PRICE| number:0}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mx-0">
+                                    <div class="col-9 ms-auto">
+                                        <div class="row">
+                                            <div class="col-8">
+                                                <div class="row g-0 mx-0 align-items-center">
+                                                    <div class="col-3 d-flex justify-content-center">
+                                                        <button type="button" class="btn bg-tag product_btn align-items-center minus" id="{{item.PRODUCT_ID}}Reduce" ng-click="reduce(item)">-</button>
+                                                    </div>
+                                                    <div class="col-6 d-flex justify-content-center">
+                                                        <input type="number" class="form-control" id="quantity_{{item.PRODUCT_ID}}" min="0" ng-model="item.QTY" only-integer-str ng-change="subtotalChange(item)" ng-focus="item.QTY=null" ng-blur="blur1(item)">
+                                                    </div>
+                                                    <div class="col-3 d-flex justify-content-center">
+                                                        <button type="button" class="btn bg-tag product_btn align-items-center add" id="{{item.PRODUCT_ID}}Add" ng-click="add(item)">+</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- collapse -->
+                <div class="container bg-white">
+                    <!-- 標題 -->
+                    <div class="row mt-3" id="freezing_title" data-bs-toggle="collapse" data-bs-target="#freezing" aria-expanded="true" aria-controls="freezing" onclick="drop(this)">
+                        <button class="d-flex dlex-row justify-content-between text-white px-3 py-2 bgc_green">
+                            <div>商品 ({{(editRow).length}})</div>
+                            <div><i class="fas fa-caret-down"></i></div>
+                        </button>
+                    </div>
+                    <!-- 內容 -->
+                    <div class="collapse show" id="freezing">
+
+                        <!-- 商品清單 -->
+                        <div class="row row-cols-1 row-cols-lg-2 row-cols-xl-3">
+                            <!-- item -->
+                            <div class="col border-bottom py-3 bg-white" ng-repeat="item in editRow">
+                                <div class="row mx-0">
+                                    <div class="col-3 px-0">
+                                        <div class="rounded pb_100">
+                                            <!-- 圖片放置 -->
+                                            <img ng-if="item.PRODUCT_IMG == ''" src="~/images/FREONTEND/pic.jpg" />
+                                            <img ng-if="item.PRODUCT_IMG != ''" src="/images/PLAED05/{{item.PRODUCT_ID}}/{{item.PRODUCT_IMG}}" />
+                                        </div>
+                                        <div>
+                                            <input type="button" value="移除" ng-click="delProduct(item)" />
+                                        </div>
+                                    </div>
+                                    <div class="col-9 pe-0">
+                                        <div class="row g-0 h-100">
+                                            <div class="col-10">
+                                                <div class="fw-bold fm mb-1">{{item.PRODUCT_NAME}}</div>
+                                                <div class="mb-1 fs fw-bold fm ">
+                                                    單位：{{item.UNIT}}
+                                                </div>
+                                                <div class="mb-1 fs fw-bold fm ">
+                                                    規格：{{item.SPEC}}
+                                                </div>
+                                                <div class="fw-bold mb-1 product_tag fs">{{item.SHIP_TYPE_NA}}產品</div>
+                                            </div>
+                                            <div class="col-2 d-flex align-items-center justify-content-end fw-bold h-100 fm" ng-show="PRICE_DISPLAY == '0'">
+                                                ${{item.PRICE| number:0}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mx-0">
+                                    <div class="col-9 ms-auto">
+                                        <div class="row">
+                                            <div class="col-8">
+                                                <div class="row g-0 mx-0 align-items-center">
+                                                    <div class="col-3 d-flex justify-content-center">
+                                                        <button type="button" class="btn bg-tag product_btn align-items-center minus" id="{{item.PRODUCT_ID}}Reduce" ng-click="reduce(item)">-</button>
+                                                    </div>
+                                                    <div class="col-6 d-flex justify-content-center">
+                                                        <input type="number" class="form-control" id="quantity_{{item.PRODUCT_ID}}" min="0" ng-model="item.QTY" only-integer-str ng-change="subtotalChange(item)" ng-focus="item.QTY=null" ng-blur="blur1(item)">
+                                                    </div>
+                                                    <div class="col-3 d-flex justify-content-center">
+                                                        <button type="button" class="btn bg-tag product_btn align-items-center add" id="{{item.PRODUCT_ID}}Add" ng-click="add(item)">+</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 總結 -->
+            <div class="container bg-white pt-3 pb-2 mt-3">
+                <div class="row">
+                    <div class="fs ps-3 pb-1">共{{editRow.length}}份商品</div>
+                    <div class="fw-bold px-3" ng-show="PRICE_DISPLAY == '0'">
+                        <div class="row pb-1">
+                            <div class="col fw-bold">小計</div>
+                            <div class="col text-end">${{getTotal()| number:0}}</div>
+                        </div>
+                        <div class="row pb-1">
+
+                            <div class="col ">運費</div>
+                            <div class="col text-end">${{getFee()| number:0}}</div>
+                        </div>
+                        <div class="row">
+                            <div class=" px-3 py-2 fs">
+                                {{FEE.DELIVERY_KIND_NAME}}購物滿(含){{FEE.FREE_DELIVERY_FEE}}以上免運費，未滿者需自費運費，運費{{FEE.DELIVERY_FEE}}元
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row pb-1">
+                            <div class="col ">總金額</div>
+                            <div class="col text-end text-danger">${{getTotalAmt()| number:0}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 按鈕 -->
+            <div class="position-fixed bg-body cart">
+                <div class="container h-100">
+                    <div class="d-flex flex-row align-items-center h-100 ">
+                        <div class="col-4 d-flex justify-content-center">
+                            <a href="~/SHOP/Purchase/productPurchase" class="text-dark fw-bold">繼續選購</a>
+                        </div>
+                        <a class="col-8 btn bgc_yellow fw-bold" href="" ng-click="Checkout()">
+                            結帳
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .swal2-checkbox button {
+            color: #000000;
+        }
+    </style>
+
+
+    @section Scripts {
+    <script type="text/javascript">
+        //下拉式選單圖樣更改
+        drop = (myObj) => {
+            document.getElementById(myObj.id).lastElementChild.lastElementChild.lastElementChild.classList.toggle("fa-caret-up");
+        }
+
+
+        var myApp = angular.module('myApp', ['ngResource', 'ksijs.directive']);
+        //資料Web Server 例︰http:/localhost/api/apiMKCCOM01/:action
+        myApp.factory('myServer', ['$resource', function($resource) {
+            return $resource('/api/:controller/:action', { action: 'Init' }, {
+                'QuOther': { method: 'POST', params: { action: 'QuOther' }, isArray: false }
+            });
+        }]);
+
+        //controller
+        myApp.controller('MCtrl', ['$scope', '$window', 'myServer',
+            function($scope, $window, myServer) {
+                $scope.progNo = 'Purchase';
+                //程式代碼
+                $scope.progApi = 'api' + $scope.progNo;
+                $scope.editRow = JSON.parse(localStorage.getItem('Carts'));
+
+                $scope.loading = false;
+                $scope.namt = 0;
+                $scope.amt = 0;
+                $scope.FEE = new Array();
+                $scope.PRICE_DISPLAY = '0';
+                $scope.SHOP_LIST = new Array();
+
+                if ('@ViewBag.PRICE_DISPLAY' != '') {
+                    $scope.PRICE_DISPLAY = '@ViewBag.PRICE_DISPLAY';
+                }
+
+
+
+
+                $(function() {
+                    $scope.getFeeList();
+                    $scope.InsLog();
+                    $scope.groupby();
+                });
+
+                $scope.groupby = function() {
+                    $.each($scope.editRow, function(i, item) {
+                        if ($scope.SHOP_LIST.filter(word => word.SHOP_ID == item.SHOP_ID).length == 0) {
+                            console.log($scope.SHOP_LIST.filter(word => word.SHOP_ID == item.SHOP_ID).length);
+                            var SHOP = new Object();
+                            SHOP.SHOP_ID = item.SHOP_ID;
+                            $scope.SHOP_LIST.push(SHOP);
+                        }
+                    });
+
+                };
+
+                $scope.getFeeList = function() {
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "GetFEE";     //指定那一個查詢
+                    l_delta.oldRow.SHOP_ID = $scope.editRow[0].SHOP_ID;
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                            $scope.loading = false;
+
+                            var l_OK = a_data.OK;
+                            if (a_data.Result == "true") {
+                                if (a_data.dt1.length > 0) {
+
+                                    var count = 0;
+                                    if ($scope.editRow.filter(word => word.SHIP_TYPE == "00").length > 0) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "00")[0];
+                                        count++;
+                                    }
+                                    if ($scope.editRow.filter(word => word.SHIP_TYPE == "01").length > 0) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "01")[0];
+                                        count++;
+                                    }
+                                    if ($scope.editRow.filter(word => word.SHIP_TYPE == "02").length > 0) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "02")[0];
+                                        count++;
+                                    }
+                                    if (count > 1) {
+                                        $scope.FEE = a_data.dt1.filter(word => word.DELIVERY_KIND == "03")[0];
+                                        count++;
+                                    }
+                                    //$scope.FEE = a_data.dt1[0];
+                                }
+
+
+                            }
+                        },
+                        //error
+                        function(a_err) {
+                            $scope.loading = false;
+
+                            if (a_err.data.Message) {
+                                $scope.error = '驗證錯誤訊息';
+                                swal($scope.error, '', 'warning').catch(swal.noop);
+                            } else {
+                                if (a_err.status == 404) {
+                                    $scope.error = '無法連線訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                } else {
+                                    $scope.error = '連線錯誤訊息';
+                                    swal($scope.error, '', 'warning').catch(swal.noop);
+                                }
+                            }
+                            $scope.loading = false;
+                        }
+                    );
+                }
+
+                //input加減
+                $scope.reduce = (event) => {
+                    event.QTY = event.QTY - 1;
+                    if (event.QTY < 0) {
+                        event.QTY = 0;
+                    }
+                    $scope.count = $scope.editRow.filter(word => word.QTY > 0).length;
+                    localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+
+                }
+
+                $scope.delProduct = function(e) {
+                    e.QTY = 0;
+
+                    $scope.editRow = $scope.editRow.filter(word => word.QTY > 0);
+                    localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+                }
+
+                $scope.add = (event) => {
+                    event.QTY = event.QTY + 1;
+                    if (event.QTY > event.QUANTITY) {
+                        event.QTY = event.QUANTITY;
+                    }
+
+                    if (event.ULIMIT_QTY > 0) {
+                        var qty = event.ULIMIT_QTY - event.SHOPQTY;
+                        if (event.QTY > qty) {
+                            event.QTY = qty;
+                        }
+                    }
+
+                    $scope.count = $scope.editRow.filter(word => word.QTY > 0).length;
+                    localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+                }
+                $scope.blur1 = function(event) {
+                    if (event.QTY == null) {
+                        event.QTY = 0;
+                    }
+                    $scope.count = $scope.editRow.filter(word => word.QTY > 0).length;
+                    localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+                }
+                $scope.subtotalChange = function(event) {
+                    if (event.QTY == null) {
+                        event.QTY = 0;
+                    }
+                    if (event.QTY < 0) {
+                        event.QTY = 0;
+                    }
+                    if (event.QTY > event.QUANTITY) {
+                        event.QTY = event.QUANTITY;
+                    }
+                    //加入判斷是否有限購
+                    if (event.ULIMIT_QTY > 0) {
+                        var qty = event.ULIMIT_QTY - event.SHOPQTY;
+                        if (event.QTY > qty) {
+                            event.QTY = qty;
+                        }
+                    }
+                    //event.QTY = parseInt(event.QTY.toString().replace(/^(0+)|[^\d]+/g, ''));
+
+                    $scope.count = $scope.editRow.filter(word => word.QTY > 0).length;
+                    localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+
+                }
+
+                $scope.getTotal = function() {
+                    var total = 0;
+                    for (var i = 0; i < $scope.editRow.length; i++) {
+                        var product = $scope.editRow[i];
+                        total += (product.PRICE * product.QTY);
+                    }
+                    return total;
+                }
+
+                $scope.getFee = function() {
+                    var getFee = 0;
+                    if ($scope.FEE != null) {
+                        getFee = $scope.FEE.DELIVERY_FEE;
+                        if ($scope.getTotal() >= $scope.FEE.FREE_DELIVERY_FEE) {
+                            getFee = 0;
+                        }
+                    }
+                    return getFee;
+                }
+
+                $scope.getTotalAmt = function() {
+                    var total = 0;
+                    total = $scope.getTotal() + $scope.getFee();
+                    return total;
+                }
+
+                $scope.Checkout = function(e) {
+                    if ($scope.editRow.filter(word => word.QTY > 0).length == 0) {
+                        $scope.error = '尚未選擇任何商品!';
+                        swal($scope.error, '', 'warning').catch(swal.noop);
+                        return;
+                    }
+
+                    var msg = "";
+                    for (var i = 0; i < $scope.editRow.filter(word => word.QTY > 0).length; i++) {
+                        if ($scope.editRow.filter(word => word.QTY > 0)[i].DLIMIT_QTY > 0) {
+                            if ($scope.editRow.filter(word => word.QTY > 0)[i].QTY < $scope.editRow.filter(word => word.QTY > 0)[i].DLIMIT_QTY) {
+                                msg = $scope.editRow.filter(word => word.QTY > 0)[i].PRODUCT_NAME + "購買量小於最低購買量" + $scope.editRow.filter(word => word.QTY > 0)[i].DLIMIT_QTY;
+
+                            }
+                        }
+
+                    }
+
+                    if (msg != "") {
+                        $scope.error = msg;
+                        swal($scope.error, '', 'warning').catch(swal.noop);
+                        return;
+                    }
+
+                    if ($scope.getFee() > 0) {
+                        swal({
+                            position: 'top',
+                            type: 'warning',
+                            title: '提醒',
+                            text: '未達免運門檻，是否繼續結帳',
+                            showConfirmButton: true,
+                            confirmButtonText: '是',
+                            showCancelButton: true,
+                            cancelButtonText: '否',
+                            heightAuto: false
+                        }).then((result) => {
+                            setTimeout(() => {
+                                localStorage.removeItem("Carts");
+                                localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+                                location.href = '/SHOP/Purchase/checkout';
+                            }, 1000);
+                        })
+                    } else {
+                        localStorage.removeItem("Carts");
+                        localStorage.setItem('Carts', JSON.stringify($scope.editRow.filter(word => word.QTY > 0)));
+                        location.href = '/SHOP/Purchase/checkout';
+                    }
+
+                }
+
+                $scope.InsLog = function() {
+
+                    var l_delta = newDeltaQuOther();
+                    l_delta.name = "OrderLog";     //指定那一個查詢
+                    l_delta.oldRow.PROGRAM = "購物車";
+                    l_delta.oldRow.MESSAGE = JSON.stringify($scope.editRow.filter(word => word.QTY > 0));
+
+                    myServer.QuOther({ controller: $scope.progApi }, l_delta,
+                        //success
+                        function(a_data) {
+                        },
+                        //error
+                        function(a_err) {
+
+                            $scope.loading = false;
+                        }
+                    );
+                }
+
+
+            }
+
+        ]);
+    </script>
+}
